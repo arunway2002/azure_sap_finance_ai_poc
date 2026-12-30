@@ -67,9 +67,12 @@ def call(method, path, **options):
 def create_analyzer():
     """Tells the service which model deployments to use and creates the analyzer. Safe to repeat."""
     models = {config.CHAT_MODEL: config.CHAT_MODEL, config.EMBEDDING_MODEL: config.EMBEDDING_MODEL}
+    # prebuilt-document, the base of our analyzer, asks for models by these aliases
+    models |= {"prebuilt-analyzer-completion": config.CHAT_MODEL, "prebuilt-analyzer-completion-mini": config.CHAT_MODEL,
+               "prebuilt-analyzer-embedding": config.EMBEDDING_MODEL}
     call("PATCH", f"defaults?{API}", data=json.dumps({"modelDeployments": models}),
          headers={"Content-Type": "application/merge-patch+json"})
-    body = json.loads(Path(__file__).with_name("analyzer.json").read_text()) | {"models": {"completion": config.CHAT_MODEL}}
+    body = json.loads(Path(__file__).with_name("analyzer.json").read_text()) | {"models": {"completion": config.CHAT_MODEL, "embedding": config.EMBEDDING_MODEL}}
     call("PUT", f"analyzers/{config.ANALYZER_ID}?{API}&allowReplace=true", json=body)
     for _ in range(60):
         status = call("GET", f"analyzers/{config.ANALYZER_ID}?{API}").json().get("status")
