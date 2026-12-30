@@ -7,12 +7,14 @@ answers questions about the company's invoice policies and shows its sources.
 ![Architecture](docs/architecture.png)
 
 **Status:** complete code for a proof of concept. Everything that runs on a computer is tested end to end with
-the SAP simulator. The Terraform code is validated and tested with mocked Azure answers; it was not yet applied
-to a real subscription.
+the SAP simulator. The Terraform code is validated and tested with mocked Azure answers; the first
+deployment of dev to a real subscription is in progress.
 
 | Folder | Content |
 |---|---|
 | `docs/` | [Azure setup guide](docs/Azure_Setup_Guide.docx) (all steps), [plan](docs/SAP_Azure_Finance_POC_Plan.docx), architecture picture and draw.io file |
+| `docs/requirements/` | [BRD](docs/requirements/BRD.docx) (business), [PRD](docs/requirements/PRD.docx) (product), [FRD](docs/requirements/FRD.docx) (functions, rules, traceability) |
+| `docs/data_model/` | [Data_Model.drawio](docs/data_model/Data_Model.drawio) with conceptual, logical and physical model and [ERD](docs/data_model/ERD.png), and the [process flow](docs/data_model/Process_Flow.png) |
 | `infra/` | Terraform modules, environments shared, dev, uat and prod, scripts for state, images and releases |
 | `backend/` | FastAPI backend, MCP server with 8 read-only tools, jobs |
 | `ui/` | React UI, served by nginx |
