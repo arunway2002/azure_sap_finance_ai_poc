@@ -1,0 +1,20 @@
+meta {
+  name: Posting preview
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{base_url}}/api/invoices/{{id}}/posting-preview
+  body: none
+  auth: none
+}
+
+tests {
+  test("debit equals credit", () => {
+    expect(res.getStatus()).to.equal(200);
+    const data = res.getBody();
+    const sum = data.journal.reduce((s, j) => s + Number(j.amount), 0);
+    expect(Math.abs(sum)).to.be.lessThan(0.005);
+  });
+}

@@ -35,17 +35,19 @@ CREATE TABLE IF NOT EXISTS rag.question_log (
     asked_at      timestamptz NOT NULL DEFAULT now()
 );
 
+-- Keywords are joined with OR, because a question holds many words that the policy does not.
+-- Without a query vector (local test without a model) only the keyword part gives results.
 -- Hybrid search: vector and keyword results are joined by rank (reciprocal rank fusion).
 CREATE OR REPLACE FUNCTION rag.search_policy(query_embedding vector(1536), query_text text, max_rows int DEFAULT 4)
 RETURNS TABLE (chunk_id bigint, title text, heading text, page_no int, content text, score double precision)
 LANGUAGE sql STABLE AS $$
     WITH by_vector AS (
         SELECT c.chunk_id, row_number() OVER (ORDER BY c.embedding <=> query_embedding) AS r
-        FROM rag.policy_chunk c WHERE c.embedding IS NOT NULL
+        FROM rag.policy_chunk c WHERE c.embedding IS NOT NULL AND query_embedding IS NOT NULL
         ORDER BY c.embedding <=> query_embedding LIMIT 20
     ), by_text AS (
         SELECT c.chunk_id, row_number() OVER (ORDER BY ts_rank(c.content_tsv, q) DESC) AS r
-        FROM rag.policy_chunk c, websearch_to_tsquery('english', query_text) q
+        FROM rag.policy_chunk c, (SELECT replace(plainto_tsquery('english', query_text)::text, ' & ', ' | ')::tsquery AS q) k
         WHERE c.content_tsv @@ q
         ORDER BY ts_rank(c.content_tsv, q) DESC LIMIT 20
     ), merged AS (

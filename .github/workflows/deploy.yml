@@ -1,0 +1,31 @@
+# Brings a new version to one environment. Started by hand under Actions > deploy > Run workflow.
+# Needs the setup from the guide in docs/: a GitHub environment with the variables below and a sign-in without a secret (OIDC).
+name: deploy
+on:
+  workflow_dispatch:
+    inputs:
+      environment: {type: choice, options: [dev, uat, prod], required: true}
+      build: {type: boolean, default: true, description: "Build new images (no = use the tag below)"}
+      tag: {type: string, required: true, description: "Version, for example 1.0.1"}
+permissions: {contents: read, id-token: write}
+concurrency: deploy-${{ inputs.environment }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      TAG: ${{ inputs.tag }}
+      ENVIRONMENT: ${{ inputs.environment }}
+      PROJECT: ${{ vars.PROJECT }}
+      REGISTRY: ${{ vars.REGISTRY_NAME }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - if: inputs.build
+        run: infra/scripts/build_images.sh "$REGISTRY" "$TAG"
+      - run: infra/scripts/release.sh "$PROJECT" "$ENVIRONMENT" "$REGISTRY" "$TAG"

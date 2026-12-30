@@ -6,58 +6,61 @@ answers questions about the company's invoice policies and shows its sources.
 
 ![Architecture](docs/architecture.png)
 
-**Status:** plan and starter pack. The database scripts, test data and SAP connector are ready.
-The backend, the UI and the Terraform code are the next phases of the
-[plan](docs/SAP_Azure_Finance_POC_Plan.docx).
+**Status:** complete code for a proof of concept. Everything that runs on a computer is tested end to end with
+the SAP simulator. The Terraform code is validated and tested with mocked Azure answers; it was not yet applied
+to a real subscription.
 
 | Folder | Content |
 |---|---|
-| `docs/` | Plan (Word), architecture picture and editable draw.io file |
+| `docs/` | [Azure setup guide](docs/Azure_Setup_Guide.docx) (all steps), [plan](docs/SAP_Azure_Finance_POC_Plan.docx), architecture picture and draw.io file |
+| `infra/` | Terraform modules, environments shared, dev, uat and prod, scripts for state, images and releases |
+| `backend/` | FastAPI backend, MCP server with 8 read-only tools, jobs |
+| `ui/` | React UI, served by nginx |
+| `sap_connector/` | Reads SAP OData into PostgreSQL; SAP simulator |
 | `database/` | Table scripts 01 to 05: SAP copy, invoices, policy search, matching rules |
-| `sap_connector/` | Reads SAP OData into PostgreSQL; SAP simulator; one Dockerfile for both |
+| `bruno/` | API and MCP requests with tests for Bruno |
 | `test_data/` | 15 invoice PDFs, 3 policy PDFs, SAP records, expected results |
-| `tools/` | Builds the test data and checks the matching rules |
+| `tools/` | Builds the test data, checks the rules, tests the running app |
 
 All companies, bank accounts and documents in this repository are made up.
 
-## Try it on your computer
+## What it shows
 
-You need Docker Desktop and Python 3.13.
+- **Three-way match** in SQL: invoice, purchase order and goods receipt, with price tolerance, duplicate check, bank
+  account check and blocked suppliers. AI only reads the PDF. It never decides about money.
+- **Control:** approval limits by role, four-eyes rule, audit trail.
+- **SAP:** purchase-to-pay flow, journal entry preview as in MIRO, posting to the simulator with a CSRF token,
+  payables by due date, live reads from the SAP API sandbox.
+- **RAG:** policies in Blob Storage, vectors and keyword search in PostgreSQL, answers with sources.
+- **Azure without passwords:** managed identities for database, storage and AI. Two secrets stay in Key Vault.
 
-1. Copy the settings file, then open `.env` and fill in `PGPASSWORD` and `SAP_API_KEY`.
-   For the simulator any text works as the key.
+## Run it on your computer
+
+You need Docker Desktop. The text layer of the PDFs is read locally, so Azure is not needed. The scanned invoice
+`INV_14` has no text layer, so it goes to review here.
+
+1. Copy the settings file, then open `.env` and fill in `PGPASSWORD`, `SAP_API_KEY` and `MCP_API_KEY`.
+   Any text works for the simulator.
 
    ```bash
    cp .env.example .env
    ```
 
-2. Start the database and the SAP simulator, and load the SAP data once.
+2. Start everything.
 
    ```bash
-   docker compose up --build -d
-   docker compose wait sap-connector
-   docker compose logs sap-connector
+   docker compose up --build -d --wait ui
    ```
 
-   The second command waits for the load to finish and reports status code 0 when it worked. The log ends with a line such as `{"run_id": 1, "sap_mode": "simulator", "rows": {"purchase_order": 7, ...}}`.
+3. Open <http://localhost:3010> and upload the PDFs from `test_data/invoices`. Change the person at the top right to
+   approve: Anna uploads, Max approves up to 10,000 EUR. The API description is at <http://localhost:8010/api/docs>.
 
-3. Check the matching rules for all 15 invoices.
+Stop with `docker compose down`. Add `-v` to delete the local database as well.
 
-   ```bash
-   python3 -m venv .venv
-   .venv/bin/pip install -r tools/requirements.txt
-   set -a; source .env; set +a
-   .venv/bin/python tools/check_expected.py
-   ```
+## Deploy to Azure
 
-   The last line is `15 of 15 as expected`. This test uses the expected field values, so it checks the
-   rules, not the reading of the PDFs.
-
-4. Stop everything. Add `-v` to delete the local database as well.
-
-   ```bash
-   docker compose down
-   ```
+Follow the [Azure setup guide](docs/Azure_Setup_Guide.docx). In short: `infra/scripts/bootstrap.sh`, then Terraform in
+`infra/environments/shared`, `infra/scripts/build_images.sh`, Terraform in `infra/environments/dev`, and the setup job.
 
 ## Test the real SAP sandbox
 
@@ -76,9 +79,27 @@ If one entity shows FAIL with a 404, that API has no sandbox. Use the simulator 
 
 The sandbox has SAP's own sample records. The test invoices belong to the simulator data.
 
+## Test the MCP server
+
+```bash
+set -a; source .env; set +a
+npx @modelcontextprotocol/inspector --cli http://localhost:8010/mcp --transport http --header "Authorization: Bearer $MCP_API_KEY" --method tools/list
+```
+
+Without `--cli` the Inspector opens in the browser.
+
 ## Tests
 
 ```bash
-.venv/bin/pip install -r sap_connector/requirements-simulator.txt httpx
+set -a; source .env; set +a
+python3 tools/smoke_test.py                                     # 41 checks of the running app, needs an empty database
+(cd bruno && npx @usebruno/cli@4 run --env local)               # 20 requests with tests
+
+python3 -m venv .venv
+.venv/bin/pip install -r backend/requirements.txt -r sap_connector/requirements.txt -r sap_connector/requirements-simulator.txt pytest httpx
+.venv/bin/python -m pytest backend/tests
 .venv/bin/python -m pytest sap_connector/tests
+.venv/bin/python tools/check_expected.py                        # the rules for all 15 invoices
 ```
+
+GitHub Actions runs the same tests, except the last one, and checks the Terraform code.

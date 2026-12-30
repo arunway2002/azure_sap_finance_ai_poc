@@ -1,0 +1,39 @@
+meta {
+  name: Call get_purchase_order_flow
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/mcp
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{mcp_key}}
+  Accept: application/json, text/event-stream
+  MCP-Protocol-Version: 2025-06-18
+}
+
+body:json {
+  {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "get_purchase_order_flow",
+      "arguments": {
+        "purchase_order": "4500001001"
+      }
+    }
+  }
+}
+
+tests {
+  test("order comes back", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().result.isError).to.not.equal(true);
+    expect(JSON.stringify(res.getBody())).to.include("Rheinland");
+  });
+}

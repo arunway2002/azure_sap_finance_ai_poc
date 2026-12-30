@@ -1,0 +1,23 @@
+meta {
+  name: Find uploaded invoice
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base_url}}/api/invoices
+  body: none
+  auth: none
+}
+
+script:post-response {
+  const hit = res.getBody().find((i) => i.file_name === "INV_03_dutch_supplier.pdf");
+  if (hit) bru.setVar("id", hit.invoice_id);
+}
+
+tests {
+  test("invoice is in the list", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(bru.getVar("id")).to.be.a("number");
+  });
+}

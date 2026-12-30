@@ -1,0 +1,34 @@
+{
+  "description": "Reads supplier invoices for the comparison with an SAP purchase order. Dates may be written day first.",
+  "baseAnalyzerId": "prebuilt-document",
+  "config": { "returnDetails": true, "enableOcr": true, "enableLayout": true, "estimateFieldSourceAndConfidence": true },
+  "fieldSchema": {
+    "name": "SupplierInvoice",
+    "fields": {
+      "invoice_number": { "type": "string", "method": "extract", "description": "Invoice number given by the supplier" },
+      "invoice_date": { "type": "date", "method": "extract", "description": "Date of the invoice. 03.11.2026 means 3 November 2026" },
+      "supplier_name": { "type": "string", "method": "extract", "description": "Company that sends the invoice, not the customer" },
+      "supplier_vat_id": { "type": "string", "method": "extract", "description": "VAT ID of the supplier, not of the customer" },
+      "supplier_iban": { "type": "string", "method": "extract", "description": "IBAN the customer should pay to" },
+      "purchase_order": { "type": "string", "method": "extract", "description": "Purchase order number of the customer, 10 digits" },
+      "currency": { "type": "string", "method": "extract", "description": "Currency as a three-letter ISO code, for example EUR" },
+      "net_amount": { "type": "number", "method": "extract", "description": "Total without VAT" },
+      "tax_amount": { "type": "number", "method": "extract", "description": "VAT amount. 0 when the invoice says that no VAT is charged" },
+      "gross_amount": { "type": "number", "method": "extract", "description": "Total amount to pay, with VAT" },
+      "lines": {
+        "type": "array",
+        "description": "All invoice lines in the printed order",
+        "items": {
+          "type": "object",
+          "properties": {
+            "purchase_order_item": { "type": "string", "method": "extract", "description": "Purchase order item, 5 digits such as 00010" },
+            "description": { "type": "string", "method": "extract", "description": "Text of the line" },
+            "quantity": { "type": "number", "method": "extract", "description": "Quantity" },
+            "unit_price": { "type": "number", "method": "extract", "description": "Net price for one unit" },
+            "line_amount": { "type": "number", "method": "extract", "description": "Net amount of the line" }
+          }
+        }
+      }
+    }
+  }
+}

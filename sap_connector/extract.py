@@ -7,9 +7,9 @@ import json
 import os
 import sys
 
-import psycopg
 from psycopg import sql
 
+from pg import connect
 from sap_client import SapClient, any_of, sap_date
 
 PO, GR = "API_PURCHASEORDER_2", "API_MATERIAL_DOCUMENT_SRV"
@@ -101,12 +101,12 @@ def extract(sap, db, company_code, max_orders):
     return counts
 
 
-def main():
-    sap = SapClient()
-    with psycopg.connect(autocommit=True) as log:   # PGHOST, PGUSER, PGPASSWORD ... come from the environment
+def main(sap=None):
+    sap = sap or SapClient()
+    with connect(autocommit=True) as log:   # PGHOST, PGUSER, PGPASSWORD ... come from the environment
         run = log.execute("INSERT INTO sap.extract_run (sap_mode) VALUES (%s) RETURNING run_id", (sap.mode,)).fetchone()[0]
         try:
-            with psycopg.connect() as db:           # all tables or none
+            with connect() as db:           # all tables or none
                 counts = extract(sap, db, os.environ.get("SAP_COMPANY_CODE", ""), int(os.environ.get("SAP_MAX_ORDERS", "20")))
         except Exception as error:
             log.execute("UPDATE sap.extract_run SET status = 'FAILED', finished_at = now(), error_message = %s WHERE run_id = %s",

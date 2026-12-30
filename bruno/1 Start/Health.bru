@@ -1,0 +1,17 @@
+meta {
+  name: Health
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/api/health
+  body: none
+  auth: none
+}
+
+tests {
+  test("API is running", () => {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

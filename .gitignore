@@ -12,3 +12,11 @@ node_modules/
 *.tfstate
 *.tfstate.*
 *.tfplan
+
+# Your own Azure settings
+infra/common.tfvars
+infra/backend.hcl
+*.auto.tfvars
+terraform.tfvars
+
+ui/dist/

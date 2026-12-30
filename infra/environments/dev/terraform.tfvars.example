@@ -1,0 +1,12 @@
+# Copy to terraform.tfvars. Git ignores terraform.tfvars. No secrets belong here.
+image_tag = "1.0.0"
+
+# Your sign-in name as the app shows it at the top right. This person may approve every amount.
+finance_director = "you@example.com"
+
+# Optional: look into the database from your computer.
+#   name:      az ad signed-in-user show --query userPrincipalName -o tsv
+#   object_id: az ad signed-in-user show --query id -o tsv
+#   address:   curl -s https://api.ipify.org
+# database_administrators = { me = { name = "you@example.com", object_id = "00000000-0000-0000-0000-000000000000", type = "User" } }
+# allowed_ip_addresses    = { home = "203.0.113.7" }

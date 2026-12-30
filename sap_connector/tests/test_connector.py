@@ -17,13 +17,16 @@ from sap_client import SapClient, SapError, any_of, sap_date  # noqa: E402
 def sap():
     client = SapClient("simulator", "http://testserver")
     web = TestClient(simulator.app, headers={"APIKey": "test-key"})
-    client.http = type("Http", (), {"get": lambda self, url, params=None, timeout=None: Answer(web.get(url, params=params))})()
+    client.http = type("Http", (), {
+        "get": lambda self, url, params=None, headers=None, timeout=None: Answer(web.get(url, params=params, headers=headers)),
+        "post": lambda self, url, json=None, headers=None, timeout=None: Answer(web.post(url, json=json, headers=headers))})()
     return client
 
 
 class Answer:
     def __init__(self, r):
         self.status_code, self.text, self.ok, self.json = r.status_code, r.text, r.status_code < 400, r.json
+        self.headers = r.headers
 
 
 def test_reads_all_pages(sap):
@@ -76,3 +79,21 @@ def test_values():
     assert str(sap_date("2026-10-01")) == "2026-10-01"
     assert sap_date(None) is None
     assert extract.clean("tax_code", "") is None and extract.clean("is_reversed", "") is False
+
+
+def test_posting_creates_an_invoice_once(sap):
+    body = {"CompanyCode": "DE01", "DocumentDate": "/Date(1793664000000)/", "PostingDate": "/Date(1793664000000)/",
+            "SupplierInvoiceIDByInvcgParty": "TEST-1", "InvoicingParty": "0000100001", "DocumentCurrency": "EUR",
+            "InvoiceGrossAmount": "10.00", "to_SuplrInvcItemPurOrdRef": {"results": [
+                {"SupplierInvoiceItem": "1", "PurchaseOrder": "4500001001", "PurchaseOrderItem": "00010",
+                 "QuantityInPurchaseOrderUnit": "1", "PurchaseOrderQuantityUnit": "ST", "SupplierInvoiceItemAmount": "10.00"}]}}
+    entity = "API_SUPPLIERINVOICE_PROCESS_SRV/A_SupplierInvoice"
+    created = sap.create(entity, body)
+    assert created["FiscalYear"] == "2026" and len(created["SupplierInvoice"]) == 10
+    with pytest.raises(SapError, match="already entered"):
+        sap.create(entity, body)
+
+
+def test_posting_to_a_real_system_is_refused(monkeypatch):
+    with pytest.raises(SapError, match="only to the simulator"):
+        SapClient("sandbox", "https://example.invalid").create("API_X/Y", {})

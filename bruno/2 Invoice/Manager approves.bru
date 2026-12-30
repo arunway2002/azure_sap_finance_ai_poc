@@ -1,0 +1,27 @@
+meta {
+  name: Manager approves
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{base_url}}/api/invoices/{{id}}/actions
+  body: json
+  auth: none
+}
+
+headers {
+  X-Demo-User: max.manager
+}
+
+body:json {
+  {
+    "action": "APPROVED"
+  }
+}
+
+tests {
+  test("approved, or posted by an earlier run", () => {
+    expect([200, 409]).to.include(res.getStatus());
+  });
+}

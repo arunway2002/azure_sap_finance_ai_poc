@@ -1,0 +1,21 @@
+meta {
+  name: Match result
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base_url}}/api/invoices/{{id}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("invoice, order and goods receipt agree", () => {
+    expect(res.getStatus()).to.equal(200);
+    const data = res.getBody();
+    expect(["READY_TO_POST", "POSTED"]).to.include(data.invoice.decision);
+    expect(data.findings).to.have.length(0);
+    expect(data.match.length).to.be.greaterThan(0);
+  });
+}

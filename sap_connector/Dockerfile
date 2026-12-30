@@ -20,6 +20,6 @@ CMD ["uvicorn", "simulator:app", "--host", "0.0.0.0", "--port", "8020", "--proxy
 FROM base AS connector
 COPY sap_connector/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY sap_connector/sap_client.py sap_connector/extract.py sap_connector/check_sap.py ./
+COPY sap_connector/pg.py sap_connector/sap_client.py sap_connector/extract.py sap_connector/check_sap.py ./
 USER app
 CMD ["python", "extract.py"]

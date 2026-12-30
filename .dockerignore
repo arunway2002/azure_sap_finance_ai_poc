@@ -1,5 +1,13 @@
 **
 !sap_connector
+!backend
+!database
+!ui
 !test_data/sap
+!test_data/policies
 sap_connector/tests
+backend/tests
+ui/node_modules
+ui/dist
 **/__pycache__
+**/.env*

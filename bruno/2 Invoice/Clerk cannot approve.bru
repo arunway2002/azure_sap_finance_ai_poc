@@ -1,0 +1,23 @@
+meta {
+  name: Clerk cannot approve
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base_url}}/api/invoices/{{id}}/actions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "action": "APPROVED"
+  }
+}
+
+tests {
+  test("four-eyes rule", () => {
+    expect([403, 409]).to.include(res.getStatus()); // 409 when it is already posted
+  });
+}

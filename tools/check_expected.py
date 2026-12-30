@@ -21,6 +21,9 @@ def main():
     with psycopg.connect() as db:   # connection values come from the PG* environment variables
         if not db.execute("SELECT count(*) FROM sap.purchase_order").fetchone()[0]:
             sys.exit("No SAP data found. Run the SAP connector first.")
+        for table in ("supplier_invoice_item", "supplier_invoice"):   # invoices this app posted itself
+            db.execute(f"DELETE FROM sap.{table} WHERE (supplier_invoice, fiscal_year) IN (SELECT supplier_invoice, fiscal_year FROM ap.sap_posting)")
+        db.execute("DELETE FROM ap.sap_posting")
         db.execute("DELETE FROM ap.review_action")
         db.execute("DELETE FROM ap.invoice_document")
         for c in cases:

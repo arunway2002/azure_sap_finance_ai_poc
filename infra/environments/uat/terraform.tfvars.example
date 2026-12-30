@@ -1,0 +1,3 @@
+# Copy to terraform.tfvars. Git ignores terraform.tfvars. No secrets belong here.
+image_tag        = "1.0.0"
+finance_director = "you@example.com"

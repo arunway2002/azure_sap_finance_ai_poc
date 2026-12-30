@@ -78,5 +78,32 @@ CREATE TABLE IF NOT EXISTS ap.review_action (
     acted_at    timestamptz NOT NULL DEFAULT now()
 );
 
+-- What the rules said at that moment, and the corrected values. Added later, so they are nullable.
+ALTER TABLE ap.review_action ADD COLUMN IF NOT EXISTS finding_codes text;
+ALTER TABLE ap.review_action ADD COLUMN IF NOT EXISTS changes jsonb;
+
+-- The SAP document that was created for an approved invoice (transaction MIRO).
+CREATE TABLE IF NOT EXISTS ap.sap_posting (
+    invoice_id       bigint PRIMARY KEY REFERENCES ap.invoice,
+    supplier_invoice varchar(10) NOT NULL,
+    fiscal_year      varchar(4)  NOT NULL,
+    sap_mode         text        NOT NULL,
+    request_body     jsonb       NOT NULL,
+    posted_by        text        NOT NULL,
+    posted_at        timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (supplier_invoice, fiscal_year)
+);
+
+-- Who may approve how much. A user without a row here counts as a clerk.
+CREATE TABLE IF NOT EXISTS ap.app_user (
+    user_name     text PRIMARY KEY,
+    approver_role text NOT NULL REFERENCES ap.approval_limit
+);
+INSERT INTO ap.app_user VALUES
+    ('anna.clerk',    'Accounts payable clerk'),
+    ('max.manager',   'Department manager'),
+    ('dora.director', 'Finance director')
+ON CONFLICT (user_name) DO NOTHING;
+
 CREATE INDEX IF NOT EXISTS ix_invoice_po ON ap.invoice (purchase_order);
 CREATE INDEX IF NOT EXISTS ix_invoice_number ON ap.invoice (supplier_vat_id, invoice_number);

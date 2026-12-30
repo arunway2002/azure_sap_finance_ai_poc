@@ -1,5 +1,24 @@
-# Local test: database + SAP simulator + one run of the connector.
-# Values come from .env. Start with: docker compose up --build
+# The whole POC on your computer. Values come from .env. Start with: docker compose up --build -d
+x-backend: &backend
+  build: {context: ., dockerfile: backend/Dockerfile}
+  image: invoice-backend:local
+  environment: &backend-env
+    PGHOST: db
+    PGPORT: 5432
+    PGDATABASE: ${PGDATABASE}
+    PGUSER: ${PGUSER}
+    PGPASSWORD: ${PGPASSWORD}
+    SAP_MODE: simulator
+    SAP_BASE_URL: http://sap-simulator:8020
+    SAP_API_KEY: ${SAP_API_KEY}
+    SAP_COMPANY_CODE: ${SAP_COMPANY_CODE}
+    SAP_MAX_ORDERS: ${SAP_MAX_ORDERS}
+    MCP_API_KEY: ${MCP_API_KEY:?Set MCP_API_KEY in .env, a long text you make up}
+    AUTH_MODE: demo
+    LLM_BASE_URL: ${LLM_BASE_URL:-}
+    CHAT_MODEL: ${CHAT_MODEL:-gpt-5.6-luna}
+  volumes: ["files:/data"]
+
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -8,9 +27,7 @@ services:
       POSTGRES_USER: ${PGUSER}
       POSTGRES_PASSWORD: ${PGPASSWORD:?Set PGPASSWORD in .env}
     ports: ["127.0.0.1:${PGPORT}:5432"]
-    volumes:
-      - ./database:/docker-entrypoint-initdb.d:ro   # runs the .sql files in order when the database is new
-      - db_data:/var/lib/postgresql/data
+    volumes: ["db_data:/var/lib/postgresql/data"]
     healthcheck:
       # -h: during the first start only the socket is open, so wait for the network port
       test: ["CMD-SHELL", "pg_isready -h localhost -U $$POSTGRES_USER -d $$POSTGRES_DB"]
@@ -26,22 +43,38 @@ services:
       interval: 3s
       retries: 20
 
-  sap-connector:
-    build: {context: ., dockerfile: sap_connector/Dockerfile, target: connector}
+  setup:                         # creates the tables and indexes the policies, then stops
+    <<: *backend
+    command: ["python", "-m", "invoice_app.jobs", "setup"]
     depends_on:
       db: {condition: service_healthy}
+
+  sap-connector:                 # copies the SAP data into PostgreSQL, then stops
+    build: {context: ., dockerfile: sap_connector/Dockerfile, target: connector}
+    depends_on:
+      setup: {condition: service_completed_successfully}
       sap-simulator: {condition: service_healthy}
+    environment: *backend-env
+
+  api:
+    <<: *backend
+    ports: ["127.0.0.1:${API_PORT:-8010}:8000"]
+    depends_on:
+      sap-connector: {condition: service_completed_successfully}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/ready')"]
+      interval: 5s
+      retries: 20
+
+  ui:
+    build: {context: ., dockerfile: ui/Dockerfile}
     environment:
-      SAP_MODE: simulator
-      SAP_BASE_URL: http://sap-simulator:8020
-      SAP_API_KEY: ${SAP_API_KEY}
-      SAP_COMPANY_CODE: ${SAP_COMPANY_CODE}
-      SAP_MAX_ORDERS: ${SAP_MAX_ORDERS}
-      PGHOST: db
-      PGPORT: 5432
-      PGDATABASE: ${PGDATABASE}
-      PGUSER: ${PGUSER}
-      PGPASSWORD: ${PGPASSWORD}
+      API_URL: http://api:8000
+    ports: ["127.0.0.1:${UI_PORT:-3010}:8080"]
+    depends_on:
+      api: {condition: service_healthy}
 
 volumes:
   db_data:
+  files:

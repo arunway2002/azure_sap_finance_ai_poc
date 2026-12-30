@@ -1,0 +1,33 @@
+meta {
+  name: List tools
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/mcp
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{mcp_key}}
+  Accept: application/json, text/event-stream
+  MCP-Protocol-Version: 2025-06-18
+}
+
+body:json {
+  {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/list",
+    "params": {}
+  }
+}
+
+tests {
+  test("eight tools", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().result.tools).to.have.length(8);
+  });
+}

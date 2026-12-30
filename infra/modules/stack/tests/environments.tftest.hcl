@@ -1,0 +1,79 @@
+# Plans the environments with invented Azure answers. Needs no Azure account and costs nothing.
+# Run in infra/modules/stack:  terraform init -backend=false && terraform test
+mock_provider "azurerm" {
+  mock_data "azurerm_client_config" {
+    defaults = { object_id = "55555555-5555-5555-5555-555555555555", tenant_id = "66666666-6666-6666-6666-666666666666" }
+  }
+  mock_resource "azurerm_container_app" {
+    defaults = { ingress = { fqdn = "app.example.azurecontainerapps.io" } }
+  }
+}
+mock_provider "azuread" {
+  mock_data "azuread_service_principal" {
+    defaults = {
+      object_id                   = "11111111-1111-1111-1111-111111111111"
+      oauth2_permission_scope_ids = { openid = "22222222-2222-2222-2222-222222222222", profile = "33333333-3333-3333-3333-333333333333", email = "44444444-4444-4444-4444-444444444444" }
+    }
+  }
+  mock_data "azuread_client_config" {
+    defaults = { object_id = "55555555-5555-5555-5555-555555555555", tenant_id = "66666666-6666-6666-6666-666666666666" }
+  }
+}
+mock_provider "azapi" {}
+mock_provider "time" {}
+
+variables {
+  subscription_id = "00000000-0000-0000-0000-000000000000"
+  project         = "invoice"
+  location        = "swedencentral"
+  budget_email    = "you@example.com"
+  registry_name   = "acrinvoicetest"
+  image_tag       = "1.0.0"
+  sap_api_key     = "test"
+  monthly_budget  = 30
+}
+
+run "dev" {
+  command = plan
+  variables {
+    environment = "dev"
+    demo_users  = true
+  }
+  assert {
+    condition     = length(module.network) == 0 && length(module.job) == 4
+    error_message = "dev must have four jobs and no private network."
+  }
+}
+
+run "uat_with_private_network" {
+  command = plan
+  variables {
+    environment     = "uat"
+    private_network = "10.20.0.0/24"
+  }
+  assert {
+    condition     = length(module.network) == 1
+    error_message = "uat needs the private network."
+  }
+}
+
+run "sandbox_needs_no_simulator" {
+  command = plan
+  variables {
+    environment = "dev"
+    sap_mode    = "sandbox"
+  }
+  assert {
+    condition     = length(module.sap_simulator) == 0
+    error_message = "The simulator is not needed with the sandbox."
+  }
+}
+
+run "demo_users_are_refused_in_prod" {
+  command = plan
+  variables {
+    environment = "prod"
+    demo_users  = true
+  }
+  expect_failures = [var.demo_users]
+}

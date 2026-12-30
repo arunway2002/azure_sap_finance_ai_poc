@@ -1,4 +1,4 @@
-"""Small read-only client for SAP OData V2 and V4 services."""
+"""Small client for SAP OData V2 and V4 services. It writes only to the simulator."""
 import os
 import re
 from datetime import date, datetime, timezone
@@ -27,7 +27,7 @@ class SapClient:
             raise SapError("SAP_BASE_URL is not set")
         self.http = requests.Session()
         self.http.headers["Accept"] = "application/json"
-        # Only GET is used, so repeating a failed call is safe.
+        # Only GET is repeated after a failure. A repeated POST could create a second document.
         retry = Retry(total=4, backoff_factor=1, status_forcelist=(429, 500, 502, 503, 504), allowed_methods=("GET",))
         self.http.mount("https://", HTTPAdapter(max_retries=retry))
         self.http.mount("http://", HTTPAdapter(max_retries=retry))
@@ -47,11 +47,25 @@ class SapClient:
             raise SapError(f"{name} is not set")
         return value
 
-    def read(self, entity, select, where=None, max_rows=1000):
-        """Reads rows of one entity, for example 'API_BUSINESS_PARTNER/A_Supplier', and follows the pages."""
+    def _address(self, entity):
         service, name = entity.split("/")
         v4 = service in V4_PATHS
-        url = f"{self.base_url}/{V4_PATHS[service] if v4 else f'{V2_PATH}/{service}'}/{name}"
+        return f"{self.base_url}/{V4_PATHS[service] if v4 else f'{V2_PATH}/{service}'}/{name}", v4
+
+    def create(self, entity, body):
+        """Creates one record with OData V2, the way SAP expects it: fetch a CSRF token first, then POST."""
+        if self.mode != "simulator":
+            raise SapError("This POC posts only to the simulator. The sandbox is read only and real systems are switched off here.")
+        url, _ = self._address(entity)
+        token = self.http.get(url, params={"$top": "1"}, headers={"X-CSRF-Token": "Fetch"}, timeout=60).headers.get("X-CSRF-Token", "")
+        answer = self.http.post(url, json=body, headers={"X-CSRF-Token": token}, timeout=60)
+        if not answer.ok:
+            raise SapError(f"SAP answered {answer.status_code} for {entity}: {answer.text[:300]}")
+        return answer.json()["d"]
+
+    def read(self, entity, select, where=None, max_rows=1000):
+        """Reads rows of one entity, for example 'API_BUSINESS_PARTNER/A_Supplier', and follows the pages."""
+        url, v4 = self._address(entity)
         params = {"$select": ",".join(select), "$top": str(max_rows)}
         if not v4:
             params["$format"] = "json"

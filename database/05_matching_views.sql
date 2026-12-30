@@ -34,6 +34,8 @@ WITH setting AS (
     FROM ap.invoice i
     LEFT JOIN sap.purchase_order p ON p.purchase_order = i.purchase_order
     LEFT JOIN sap.supplier s       ON s.supplier = p.supplier
+    -- A posted invoice is finished. Without this it would look like a duplicate of its own SAP document.
+    WHERE NOT EXISTS (SELECT 1 FROM ap.sap_posting x WHERE x.invoice_id = i.invoice_id)
 ), line_sum AS (       -- one PO item may be printed on several invoice lines
     SELECT invoice_id, purchase_order_item, sum(quantity) AS quantity
     FROM ap.invoice_line GROUP BY invoice_id, purchase_order_item
@@ -110,16 +112,17 @@ JOIN ap.v_po_item_status p ON p.purchase_order = inv.purchase_order AND p.purcha
 WHERE p.goods_receipt_expected AND l.quantity + p.invoiced_quantity > p.received_quantity
 UNION ALL
 SELECT c.invoice_id, 'LOW_CONFIDENCE', 'REVIEW', c.field_name || ' was read with confidence ' || round(c.confidence, 2)
-FROM ap.field_confidence c, setting WHERE c.confidence < min_conf;
+FROM ap.field_confidence c JOIN inv USING (invoice_id) CROSS JOIN setting WHERE c.confidence < min_conf;
 
 CREATE OR REPLACE VIEW ap.v_invoice_decision AS
 SELECT i.invoice_id, d.file_name, i.invoice_number, i.supplier_name, i.purchase_order, i.gross_amount, i.currency,
-       CASE WHEN bool_or(f.severity = 'BLOCK')  THEN 'BLOCKED'
+       CASE WHEN EXISTS (SELECT 1 FROM ap.sap_posting x WHERE x.invoice_id = i.invoice_id) THEN 'POSTED'
+            WHEN bool_or(f.severity = 'BLOCK')  THEN 'BLOCKED'
             WHEN bool_or(f.severity = 'REVIEW') THEN 'NEEDS_REVIEW'
             ELSE 'READY_TO_POST' END AS decision,
        COALESCE(string_agg(DISTINCT f.code, ', '), '') AS finding_codes,
        (SELECT a.approver_role FROM ap.approval_limit a
-        WHERE a.max_gross IS NULL OR i.gross_amount <= a.max_gross
+        WHERE a.max_gross IS NULL OR (i.currency = 'EUR' AND i.gross_amount <= a.max_gross)   -- the limits are in EUR
         ORDER BY a.max_gross NULLS LAST LIMIT 1) AS approver_role
 FROM ap.invoice i
 JOIN ap.invoice_document d USING (document_id)

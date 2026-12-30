@@ -1,0 +1,18 @@
+meta {
+  name: Payables
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base_url}}/api/sap/payables
+  body: none
+  auth: none
+}
+
+tests {
+  test("due dates are known", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().every((p) => p.due_date)).to.equal(true);
+  });
+}

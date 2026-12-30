@@ -1,0 +1,21 @@
+meta {
+  name: Not a PDF
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{base_url}}/api/invoices
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  file: @file(bruno.json)
+}
+
+tests {
+  test("wrong file is refused", () => {
+    expect(res.getStatus()).to.equal(415);
+  });
+}

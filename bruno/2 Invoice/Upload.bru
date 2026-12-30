@@ -1,0 +1,30 @@
+meta {
+  name: Upload
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base_url}}/api/invoices
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  file: @file(../test_data/invoices/INV_03_dutch_supplier.pdf)
+}
+
+script:post-response {
+  if (res.getBody().invoice_id) bru.setVar("id", res.getBody().invoice_id);
+  if (res.getStatus() === 409) await bru.runRequest("2 Invoice/Find uploaded invoice");
+}
+
+tests {
+  test("uploaded, or known from an earlier run", () => {
+    expect([201, 409]).to.include(res.getStatus());
+  });
+}
+
+docs {
+  The same PDF can be uploaded only once, so 409 is fine in a second run.
+}

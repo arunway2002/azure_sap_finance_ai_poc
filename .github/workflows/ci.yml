@@ -1,0 +1,39 @@
+name: ci
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {contents: read}
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13"}
+      - run: pip install -r backend/requirements.txt -r sap_connector/requirements.txt -r sap_connector/requirements-simulator.txt pytest httpx
+      - run: python -m pytest -q backend/tests
+      - run: python -m pytest -q sap_connector/tests
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - run: terraform fmt -check -recursive infra
+      - run: for e in shared dev uat prod; do terraform -chdir=infra/environments/$e init -backend=false && terraform -chdir=infra/environments/$e validate || exit 1; done
+      - run: terraform -chdir=infra/modules/stack init -backend=false && terraform -chdir=infra/modules/stack test
+
+  end-to-end:                    # the whole application with the SAP simulator, without Azure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Settings with throwaway values
+        run: |
+          sed -e "s/^PGPASSWORD=.*/PGPASSWORD=$(openssl rand -hex 12)/" -e "s/^SAP_API_KEY=.*/SAP_API_KEY=ci/" \
+              -e "s/^MCP_API_KEY=.*/MCP_API_KEY=$(openssl rand -hex 24)/" .env.example > .env
+      - run: docker compose up --build --detach --wait ui
+      - run: set -a && . ./.env && python3 tools/smoke_test.py
+      - run: set -a && . ./.env && cd bruno && npx --yes @usebruno/cli@4 run --env local
+      - if: failure()
+        run: docker compose logs

@@ -1,0 +1,24 @@
+meta {
+  name: Ask the policies
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base_url}}/api/assistant
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "question": "Who may approve an invoice of 4,500 EUR?"
+  }
+}
+
+tests {
+  test("finds the section about limits", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().sources.map((s) => s.heading)).to.include("4 Approval limits");
+  });
+}
