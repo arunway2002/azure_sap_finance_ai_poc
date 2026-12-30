@@ -2,7 +2,7 @@
 # Brings a new image version to an environment. Terraform manages everything except the image version.
 # Usage: infra/scripts/release.sh <project> <environment> <registry_name> <tag>
 set -euo pipefail
-name="$1-$2" registry="$3.azurecr.io" tag=${4:?tag missing}
+name="$1-$2" registry="${3%.azurecr.io}.azurecr.io" tag=${4:?tag missing}
 group="rg-$name"
 
 job() { az containerapp job update --name "job-$name-$1" --resource-group "$group" --image "$registry/$2:$tag" --output none; }
