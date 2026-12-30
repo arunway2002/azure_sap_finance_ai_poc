@@ -55,7 +55,7 @@ variable "user_object_ids" {
 }
 
 variable "chat_model" {
-  description = "Model for the assistant and Content Understanding. A free trial cannot use gpt-5.6-luna: take gpt-4.1-mini, version 2025-04-14, sku Standard."
+  description = "Model for the assistant and Content Understanding. A free trial cannot use gpt-5.6-luna: take gpt-4.1-mini, version 2025-04-14, sku GlobalStandard."
   type        = object({ name = string, version = string, sku = string })
   default     = { name = "gpt-5.6-luna", version = "2026-07-09", sku = "DataZoneStandard" }
 }
