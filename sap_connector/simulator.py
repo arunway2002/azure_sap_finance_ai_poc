@@ -1,6 +1,7 @@
 """Stands in for SAP while no trial system is available.
 
-It answers the same addresses, with the same field names and JSON shape as SAP OData V2, from test_data/sap.
+It answers the same addresses, with the same field names and JSON shape as SAP OData, from test_data/sap.
+Purchase orders use OData V4, the other services V2, as in SAP.
 It supports only what the connector uses: $filter with eq/and/or, $select, $top, $skip and paging.
 Start:  uvicorn simulator:app --port 8020
 """
@@ -44,10 +45,22 @@ def health():
 
 
 @app.get("/sap/opu/odata/sap/{service}/{entity}")
-def read(service: str, entity: str, request: Request):
+def read_v2(service: str, entity: str, request: Request):
+    rows, next_page = select_rows(f"{service}/{entity}", request)
+    return {"d": {"results": rows} | ({"__next": next_page} if next_page else {})}
+
+
+@app.get("/sap/opu/odata4/sap/api_purchaseorder_2/srvd_a2x/sap/purchaseorder/0001/{entity}")
+def read_v4(entity: str, request: Request):
+    rows, next_page = select_rows(f"API_PURCHASEORDER_2/{entity}", request)
+    return {"value": rows} | ({"@odata.nextLink": next_page} if next_page else {})
+
+
+def select_rows(name, request):
+    """Returns one page of rows and the address of the next page."""
     if not secrets.compare_digest(request.headers.get("APIKey", "").encode(), API_KEY.encode()):
         raise HTTPException(401, "Invalid API key")
-    rows = ENTITIES.get(f"{service}/{entity}")
+    rows = ENTITIES.get(name)
     if rows is None:
         raise HTTPException(404, "Unknown entity")
     q = request.query_params
@@ -58,7 +71,7 @@ def read(service: str, entity: str, request: Request):
     fields = q["$select"].split(",") if q.get("$select") else None
     if fields and rows and (unknown := set(fields) - set(rows[0])):
         raise HTTPException(400, f"Unknown fields {sorted(unknown)}")
-    data = {"results": [{f: r[f] for f in fields or r} for r in page]}
+    next_page = None
     if top > PAGE_SIZE and skip + PAGE_SIZE < len(rows):
-        data["__next"] = str(request.url.include_query_params(**{"$skip": skip + PAGE_SIZE, "$top": top - PAGE_SIZE}))
-    return {"d": data}
+        next_page = str(request.url.include_query_params(**{"$skip": skip + PAGE_SIZE, "$top": top - PAGE_SIZE}))
+    return [{f: r[f] for f in fields or r} for r in page], next_page

@@ -33,7 +33,7 @@ services:
       sap-simulator: {condition: service_healthy}
     environment:
       SAP_MODE: simulator
-      SAP_BASE_URL: http://sap-simulator:8020/sap/opu/odata/sap
+      SAP_BASE_URL: http://sap-simulator:8020
       SAP_API_KEY: ${SAP_API_KEY}
       SAP_COMPANY_CODE: ${SAP_COMPANY_CODE}
       SAP_MAX_ORDERS: ${SAP_MAX_ORDERS}

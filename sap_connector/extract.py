@@ -12,15 +12,15 @@ from psycopg import sql
 
 from sap_client import SapClient, any_of, sap_date
 
-PO, GR = "API_PURCHASEORDER_PROCESS_SRV", "API_MATERIAL_DOCUMENT_SRV"
+PO, GR = "API_PURCHASEORDER_2", "API_MATERIAL_DOCUMENT_SRV"
 BP, IV = "API_BUSINESS_PARTNER", "API_SUPPLIERINVOICE_PROCESS_SRV"
 
 # target table: (SAP entity, key columns, {database column: SAP field})
 MAP = {
-    "purchase_order": (f"{PO}/A_PurchaseOrder", 1, {
+    "purchase_order": (f"{PO}/PurchaseOrder", 1, {
         "purchase_order": "PurchaseOrder", "company_code": "CompanyCode", "supplier": "Supplier",
         "document_currency": "DocumentCurrency", "purchase_order_date": "PurchaseOrderDate", "payment_terms": "PaymentTerms"}),
-    "purchase_order_item": (f"{PO}/A_PurchaseOrderItem", 2, {
+    "purchase_order_item": (f"{PO}/PurchaseOrderItem", 2, {
         "purchase_order": "PurchaseOrder", "purchase_order_item": "PurchaseOrderItem", "item_text": "PurchaseOrderItemText",
         "plant": "Plant", "order_quantity": "OrderQuantity", "quantity_unit": "PurchaseOrderQuantityUnit",
         "net_price_amount": "NetPriceAmount", "net_price_quantity": "NetPriceQuantity", "tax_code": "TaxCode",

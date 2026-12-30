@@ -73,13 +73,13 @@
    "BankCountryKey": "DE"
   }
  ],
- "API_PURCHASEORDER_PROCESS_SRV/A_PurchaseOrder": [
+ "API_PURCHASEORDER_2/PurchaseOrder": [
   {
    "PurchaseOrder": "4500001001",
    "CompanyCode": "DE01",
    "Supplier": "0000100001",
    "DocumentCurrency": "EUR",
-   "PurchaseOrderDate": "/Date(1791158400000)/",
+   "PurchaseOrderDate": "2026-10-05",
    "PaymentTerms": "Z030"
   },
   {
@@ -87,7 +87,7 @@
    "CompanyCode": "DE01",
    "Supplier": "0000100002",
    "DocumentCurrency": "EUR",
-   "PurchaseOrderDate": "/Date(1791331200000)/",
+   "PurchaseOrderDate": "2026-10-07",
    "PaymentTerms": "Z030"
   },
   {
@@ -95,7 +95,7 @@
    "CompanyCode": "DE01",
    "Supplier": "0000100003",
    "DocumentCurrency": "EUR",
-   "PurchaseOrderDate": "/Date(1791417600000)/",
+   "PurchaseOrderDate": "2026-10-08",
    "PaymentTerms": "Z030"
   },
   {
@@ -103,7 +103,7 @@
    "CompanyCode": "DE01",
    "Supplier": "0000100001",
    "DocumentCurrency": "EUR",
-   "PurchaseOrderDate": "/Date(1791763200000)/",
+   "PurchaseOrderDate": "2026-10-12",
    "PaymentTerms": "Z030"
   },
   {
@@ -111,7 +111,7 @@
    "CompanyCode": "DE01",
    "Supplier": "0000100004",
    "DocumentCurrency": "EUR",
-   "PurchaseOrderDate": "/Date(1791849600000)/",
+   "PurchaseOrderDate": "2026-10-13",
    "PaymentTerms": "Z030"
   },
   {
@@ -119,7 +119,7 @@
    "CompanyCode": "DE01",
    "Supplier": "0000100002",
    "DocumentCurrency": "EUR",
-   "PurchaseOrderDate": "/Date(1791936000000)/",
+   "PurchaseOrderDate": "2026-10-14",
    "PaymentTerms": "Z030"
   },
   {
@@ -127,20 +127,20 @@
    "CompanyCode": "DE01",
    "Supplier": "0000100001",
    "DocumentCurrency": "EUR",
-   "PurchaseOrderDate": "/Date(1792022400000)/",
+   "PurchaseOrderDate": "2026-10-15",
    "PaymentTerms": "Z030"
   }
  ],
- "API_PURCHASEORDER_PROCESS_SRV/A_PurchaseOrderItem": [
+ "API_PURCHASEORDER_2/PurchaseOrderItem": [
   {
    "PurchaseOrder": "4500001001",
    "PurchaseOrderItem": "00010",
    "PurchaseOrderItemText": "Power supply 24V 10A",
    "Plant": "DE10",
-   "OrderQuantity": "10",
+   "OrderQuantity": 10,
    "PurchaseOrderQuantityUnit": "ST",
-   "NetPriceAmount": "89.50",
-   "NetPriceQuantity": "1",
+   "NetPriceAmount": 89.5,
+   "NetPriceQuantity": 1,
    "TaxCode": "V1",
    "GoodsReceiptIsExpected": true
   },
@@ -149,10 +149,10 @@
    "PurchaseOrderItem": "00020",
    "PurchaseOrderItemText": "Inductive sensor M12",
    "Plant": "DE10",
-   "OrderQuantity": "25",
+   "OrderQuantity": 25,
    "PurchaseOrderQuantityUnit": "ST",
-   "NetPriceAmount": "34.20",
-   "NetPriceQuantity": "1",
+   "NetPriceAmount": 34.2,
+   "NetPriceQuantity": 1,
    "TaxCode": "V1",
    "GoodsReceiptIsExpected": true
   },
@@ -161,10 +161,10 @@
    "PurchaseOrderItem": "00010",
    "PurchaseOrderItemText": "Copy paper A4, box",
    "Plant": "DE10",
-   "OrderQuantity": "200",
+   "OrderQuantity": 200,
    "PurchaseOrderQuantityUnit": "KAR",
-   "NetPriceAmount": "21.90",
-   "NetPriceQuantity": "1",
+   "NetPriceAmount": 21.9,
+   "NetPriceQuantity": 1,
    "TaxCode": "V1",
    "GoodsReceiptIsExpected": true
   },
@@ -173,10 +173,10 @@
    "PurchaseOrderItem": "00010",
    "PurchaseOrderItemText": "Folding carton 400x300",
    "Plant": "DE10",
-   "OrderQuantity": "1000",
+   "OrderQuantity": 1000,
    "PurchaseOrderQuantityUnit": "ST",
-   "NetPriceAmount": "1.85",
-   "NetPriceQuantity": "1",
+   "NetPriceAmount": 1.85,
+   "NetPriceQuantity": 1,
    "TaxCode": "V0",
    "GoodsReceiptIsExpected": true
   },
@@ -185,10 +185,10 @@
    "PurchaseOrderItem": "00010",
    "PurchaseOrderItemText": "Control cabinet 800x600",
    "Plant": "DE10",
-   "OrderQuantity": "4",
+   "OrderQuantity": 4,
    "PurchaseOrderQuantityUnit": "ST",
-   "NetPriceAmount": "1250.00",
-   "NetPriceQuantity": "1",
+   "NetPriceAmount": 1250.0,
+   "NetPriceQuantity": 1,
    "TaxCode": "V1",
    "GoodsReceiptIsExpected": true
   },
@@ -197,10 +197,10 @@
    "PurchaseOrderItem": "00010",
    "PurchaseOrderItemText": "Torque wrench 40-200 Nm",
    "Plant": "DE10",
-   "OrderQuantity": "10",
+   "OrderQuantity": 10,
    "PurchaseOrderQuantityUnit": "ST",
-   "NetPriceAmount": "75.00",
-   "NetPriceQuantity": "1",
+   "NetPriceAmount": 75.0,
+   "NetPriceQuantity": 1,
    "TaxCode": "V1",
    "GoodsReceiptIsExpected": true
   },
@@ -209,10 +209,10 @@
    "PurchaseOrderItem": "00010",
    "PurchaseOrderItemText": "Office chair, black",
    "Plant": "DE10",
-   "OrderQuantity": "12",
+   "OrderQuantity": 12,
    "PurchaseOrderQuantityUnit": "ST",
-   "NetPriceAmount": "219.00",
-   "NetPriceQuantity": "1",
+   "NetPriceAmount": 219.0,
+   "NetPriceQuantity": 1,
    "TaxCode": "V1",
    "GoodsReceiptIsExpected": true
   },
@@ -221,10 +221,10 @@
    "PurchaseOrderItem": "00010",
    "PurchaseOrderItemText": "Cable LiYY 4x0.75, 50 m",
    "Plant": "DE10",
-   "OrderQuantity": "100",
+   "OrderQuantity": 100,
    "PurchaseOrderQuantityUnit": "ROL",
-   "NetPriceAmount": "12.40",
-   "NetPriceQuantity": "1",
+   "NetPriceAmount": 12.4,
+   "NetPriceQuantity": 1,
    "TaxCode": "V1",
    "GoodsReceiptIsExpected": true
   }

@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS sap.supplier_bank (             -- A_BusinessPartnerB
     PRIMARY KEY (business_partner, bank_identification)
 );
 
-CREATE TABLE IF NOT EXISTS sap.purchase_order (            -- A_PurchaseOrder (EKKO)
+CREATE TABLE IF NOT EXISTS sap.purchase_order (            -- PurchaseOrder, OData V4 (EKKO)
     purchase_order   varchar(10) PRIMARY KEY,
     company_code     varchar(4),
     supplier         varchar(10),
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS sap.purchase_order (            -- A_PurchaseOrder (E
     loaded_at        timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE IF NOT EXISTS sap.purchase_order_item (       -- A_PurchaseOrderItem (EKPO)
+CREATE TABLE IF NOT EXISTS sap.purchase_order_item (       -- PurchaseOrderItem, OData V4 (EKPO)
     purchase_order       varchar(10) NOT NULL,
     purchase_order_item  varchar(5)  NOT NULL,
     item_text            varchar(40),

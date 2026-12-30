@@ -15,7 +15,7 @@ from sap_client import SapClient, SapError, any_of, sap_date  # noqa: E402
 
 @pytest.fixture
 def sap():
-    client = SapClient("simulator", "http://testserver/sap/opu/odata/sap")
+    client = SapClient("simulator", "http://testserver")
     web = TestClient(simulator.app, headers={"APIKey": "test-key"})
     client.http = type("Http", (), {"get": lambda self, url, params=None, timeout=None: Answer(web.get(url, params=params))})()
     return client
@@ -35,6 +35,12 @@ def test_row_limit(sap):
     assert len(sap.read("API_MATERIAL_DOCUMENT_SRV/A_MaterialDocumentItem", ["MaterialDocument"], max_rows=6)) == 6
 
 
+def test_reads_v4_pages(sap):
+    rows = sap.read("API_PURCHASEORDER_2/PurchaseOrderItem", ["PurchaseOrder", "NetPriceAmount"])
+    assert len(rows) == 8 > simulator.PAGE_SIZE
+    assert str(rows[0]["NetPriceAmount"]) == "89.5"
+
+
 def test_filter(sap):
     rows = sap.read("API_BUSINESS_PARTNER/A_Supplier", ["Supplier"], any_of("Supplier", ["0000100001", "0000100003"]))
     assert [r["Supplier"] for r in rows] == ["0000100001", "0000100003"]
@@ -51,9 +57,9 @@ def test_unknown_entity(sap):
 
 def test_next_page_on_other_host_is_refused(sap):
     page = {"d": {"results": [{}], "__next": "https://example.org/steal"}}
-    sap.http = type("Http", (), {"get": lambda self, *a, **k: type("R", (), {"status_code": 200, "ok": True, "json": lambda s: page})()})()
+    sap.http = type("Http", (), {"get": lambda self, *a, **k: type("R", (), {"status_code": 200, "ok": True, "json": lambda s, **k: page})()})()
     with pytest.raises(SapError, match="different host"):
-        sap.read("X/Y", ["Z"])
+        sap.read("API_X/Y", ["Z"])
 
 
 def test_real_system_needs_https():
@@ -67,5 +73,6 @@ def test_quotes_in_filter_values():
 
 def test_values():
     assert str(sap_date("/Date(1790812800000)/")) == "2026-10-01"
+    assert str(sap_date("2026-10-01")) == "2026-10-01"
     assert sap_date(None) is None
     assert extract.clean("tax_code", "") is None and extract.clean("is_reversed", "") is False

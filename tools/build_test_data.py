@@ -146,7 +146,7 @@ def odata_date(text):
 
 
 def build_sap():
-    """The JSON has the field names and value formats of SAP OData V2: numbers and dates are strings."""
+    """The JSON has the field names and value formats of SAP. OData V2 sends numbers and dates as strings, V4 does not."""
     out = {
         "API_BUSINESS_PARTNER/A_BusinessPartner": [dict(BusinessPartner=k, Supplier=k) for k in SUPPLIERS],
         "API_BUSINESS_PARTNER/A_Supplier": [
@@ -155,12 +155,12 @@ def build_sap():
         "API_BUSINESS_PARTNER/A_BusinessPartnerBank": [
             dict(BusinessPartner=k, BankIdentification="0001", IBAN=s["iban"], BankCountryKey=s["country"])
             for k, s in SUPPLIERS.items()],
-        "API_PURCHASEORDER_PROCESS_SRV/A_PurchaseOrder": [
+        "API_PURCHASEORDER_2/PurchaseOrder": [
             dict(PurchaseOrder=k, CompanyCode="DE01", Supplier=o[0], DocumentCurrency="EUR",
-                 PurchaseOrderDate=odata_date(o[1]), PaymentTerms="Z030") for k, o in ORDERS.items()],
-        "API_PURCHASEORDER_PROCESS_SRV/A_PurchaseOrderItem": [
-            dict(PurchaseOrder=k, PurchaseOrderItem=i[0], PurchaseOrderItemText=i[1], Plant="DE10", OrderQuantity=str(i[2]),
-                 PurchaseOrderQuantityUnit=i[3], NetPriceAmount=f"{i[4]:.2f}", NetPriceQuantity="1", TaxCode=i[5],
+                 PurchaseOrderDate=o[1], PaymentTerms="Z030") for k, o in ORDERS.items()],
+        "API_PURCHASEORDER_2/PurchaseOrderItem": [
+            dict(PurchaseOrder=k, PurchaseOrderItem=i[0], PurchaseOrderItemText=i[1], Plant="DE10", OrderQuantity=i[2],
+                 PurchaseOrderQuantityUnit=i[3], NetPriceAmount=i[4], NetPriceQuantity=1, TaxCode=i[5],
                  GoodsReceiptIsExpected=True) for k, o in ORDERS.items() for i in o[2]],
         "API_MATERIAL_DOCUMENT_SRV/A_MaterialDocumentItem": [
             dict(MaterialDocument=m[0], MaterialDocumentYear="2026", MaterialDocumentItem=str(1 + sum(x[0] == m[0] for x in MOVEMENTS[:n])),

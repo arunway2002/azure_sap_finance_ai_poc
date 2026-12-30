@@ -61,7 +61,8 @@ You need Docker Desktop and Python 3.13.
 
 ## Test the real SAP sandbox
 
-1. Sign in at [api.sap.com](https://api.sap.com) with a free SAP account and choose **Show API Key** on an API page.
+1. Sign in at [api.sap.com](https://api.sap.com) with a free SAP account and choose **Show API Key** on the page of
+   `API_PURCHASEORDER_2`, Purchase Order (OData V4). The older V2 API is deprecated.
 2. Run the connection test. It only reads, and it does not touch the database.
 
    ```bash
@@ -70,6 +71,8 @@ You need Docker Desktop and Python 3.13.
    ```
 
    Paste the key after the first command and press Enter. The key is not shown or stored.
+
+If one entity shows FAIL with a 404, that API has no sandbox. Use the simulator data for it.
 
 The sandbox has SAP's own sample records. The test invoices belong to the simulator data.
 
