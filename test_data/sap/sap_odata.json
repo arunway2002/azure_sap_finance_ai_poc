@@ -1,0 +1,360 @@
+{
+ "API_BUSINESS_PARTNER/A_BusinessPartner": [
+  {
+   "BusinessPartner": "0000100001",
+   "Supplier": "0000100001"
+  },
+  {
+   "BusinessPartner": "0000100002",
+   "Supplier": "0000100002"
+  },
+  {
+   "BusinessPartner": "0000100003",
+   "Supplier": "0000100003"
+  },
+  {
+   "BusinessPartner": "0000100004",
+   "Supplier": "0000100004"
+  }
+ ],
+ "API_BUSINESS_PARTNER/A_Supplier": [
+  {
+   "Supplier": "0000100001",
+   "SupplierName": "Rheinland Elektronik GmbH",
+   "VATRegistration": "DE910000001",
+   "PostingIsBlocked": false,
+   "PaymentIsBlockedForSupplier": false
+  },
+  {
+   "Supplier": "0000100002",
+   "SupplierName": "Hansa Bürobedarf GmbH",
+   "VATRegistration": "DE910000002",
+   "PostingIsBlocked": false,
+   "PaymentIsBlockedForSupplier": false
+  },
+  {
+   "Supplier": "0000100003",
+   "SupplierName": "Noordzee Verpakking B.V.",
+   "VATRegistration": "NL910000003B01",
+   "PostingIsBlocked": false,
+   "PaymentIsBlockedForSupplier": false
+  },
+  {
+   "Supplier": "0000100004",
+   "SupplierName": "Alpen Werkzeug GmbH",
+   "VATRegistration": "DE910000004",
+   "PostingIsBlocked": true,
+   "PaymentIsBlockedForSupplier": true
+  }
+ ],
+ "API_BUSINESS_PARTNER/A_BusinessPartnerBank": [
+  {
+   "BusinessPartner": "0000100001",
+   "BankIdentification": "0001",
+   "IBAN": "DE04000000000000100001",
+   "BankCountryKey": "DE"
+  },
+  {
+   "BusinessPartner": "0000100002",
+   "BankIdentification": "0001",
+   "IBAN": "DE74000000000000100002",
+   "BankCountryKey": "DE"
+  },
+  {
+   "BusinessPartner": "0000100003",
+   "BankIdentification": "0001",
+   "IBAN": "NL61XXXX0000100003",
+   "BankCountryKey": "NL"
+  },
+  {
+   "BusinessPartner": "0000100004",
+   "BankIdentification": "0001",
+   "IBAN": "DE20000000000000100004",
+   "BankCountryKey": "DE"
+  }
+ ],
+ "API_PURCHASEORDER_PROCESS_SRV/A_PurchaseOrder": [
+  {
+   "PurchaseOrder": "4500001001",
+   "CompanyCode": "DE01",
+   "Supplier": "0000100001",
+   "DocumentCurrency": "EUR",
+   "PurchaseOrderDate": "/Date(1791158400000)/",
+   "PaymentTerms": "Z030"
+  },
+  {
+   "PurchaseOrder": "4500001002",
+   "CompanyCode": "DE01",
+   "Supplier": "0000100002",
+   "DocumentCurrency": "EUR",
+   "PurchaseOrderDate": "/Date(1791331200000)/",
+   "PaymentTerms": "Z030"
+  },
+  {
+   "PurchaseOrder": "4500001003",
+   "CompanyCode": "DE01",
+   "Supplier": "0000100003",
+   "DocumentCurrency": "EUR",
+   "PurchaseOrderDate": "/Date(1791417600000)/",
+   "PaymentTerms": "Z030"
+  },
+  {
+   "PurchaseOrder": "4500001004",
+   "CompanyCode": "DE01",
+   "Supplier": "0000100001",
+   "DocumentCurrency": "EUR",
+   "PurchaseOrderDate": "/Date(1791763200000)/",
+   "PaymentTerms": "Z030"
+  },
+  {
+   "PurchaseOrder": "4500001005",
+   "CompanyCode": "DE01",
+   "Supplier": "0000100004",
+   "DocumentCurrency": "EUR",
+   "PurchaseOrderDate": "/Date(1791849600000)/",
+   "PaymentTerms": "Z030"
+  },
+  {
+   "PurchaseOrder": "4500001006",
+   "CompanyCode": "DE01",
+   "Supplier": "0000100002",
+   "DocumentCurrency": "EUR",
+   "PurchaseOrderDate": "/Date(1791936000000)/",
+   "PaymentTerms": "Z030"
+  },
+  {
+   "PurchaseOrder": "4500001007",
+   "CompanyCode": "DE01",
+   "Supplier": "0000100001",
+   "DocumentCurrency": "EUR",
+   "PurchaseOrderDate": "/Date(1792022400000)/",
+   "PaymentTerms": "Z030"
+  }
+ ],
+ "API_PURCHASEORDER_PROCESS_SRV/A_PurchaseOrderItem": [
+  {
+   "PurchaseOrder": "4500001001",
+   "PurchaseOrderItem": "00010",
+   "PurchaseOrderItemText": "Power supply 24V 10A",
+   "Plant": "DE10",
+   "OrderQuantity": "10",
+   "PurchaseOrderQuantityUnit": "ST",
+   "NetPriceAmount": "89.50",
+   "NetPriceQuantity": "1",
+   "TaxCode": "V1",
+   "GoodsReceiptIsExpected": true
+  },
+  {
+   "PurchaseOrder": "4500001001",
+   "PurchaseOrderItem": "00020",
+   "PurchaseOrderItemText": "Inductive sensor M12",
+   "Plant": "DE10",
+   "OrderQuantity": "25",
+   "PurchaseOrderQuantityUnit": "ST",
+   "NetPriceAmount": "34.20",
+   "NetPriceQuantity": "1",
+   "TaxCode": "V1",
+   "GoodsReceiptIsExpected": true
+  },
+  {
+   "PurchaseOrder": "4500001002",
+   "PurchaseOrderItem": "00010",
+   "PurchaseOrderItemText": "Copy paper A4, box",
+   "Plant": "DE10",
+   "OrderQuantity": "200",
+   "PurchaseOrderQuantityUnit": "KAR",
+   "NetPriceAmount": "21.90",
+   "NetPriceQuantity": "1",
+   "TaxCode": "V1",
+   "GoodsReceiptIsExpected": true
+  },
+  {
+   "PurchaseOrder": "4500001003",
+   "PurchaseOrderItem": "00010",
+   "PurchaseOrderItemText": "Folding carton 400x300",
+   "Plant": "DE10",
+   "OrderQuantity": "1000",
+   "PurchaseOrderQuantityUnit": "ST",
+   "NetPriceAmount": "1.85",
+   "NetPriceQuantity": "1",
+   "TaxCode": "V0",
+   "GoodsReceiptIsExpected": true
+  },
+  {
+   "PurchaseOrder": "4500001004",
+   "PurchaseOrderItem": "00010",
+   "PurchaseOrderItemText": "Control cabinet 800x600",
+   "Plant": "DE10",
+   "OrderQuantity": "4",
+   "PurchaseOrderQuantityUnit": "ST",
+   "NetPriceAmount": "1250.00",
+   "NetPriceQuantity": "1",
+   "TaxCode": "V1",
+   "GoodsReceiptIsExpected": true
+  },
+  {
+   "PurchaseOrder": "4500001005",
+   "PurchaseOrderItem": "00010",
+   "PurchaseOrderItemText": "Torque wrench 40-200 Nm",
+   "Plant": "DE10",
+   "OrderQuantity": "10",
+   "PurchaseOrderQuantityUnit": "ST",
+   "NetPriceAmount": "75.00",
+   "NetPriceQuantity": "1",
+   "TaxCode": "V1",
+   "GoodsReceiptIsExpected": true
+  },
+  {
+   "PurchaseOrder": "4500001006",
+   "PurchaseOrderItem": "00010",
+   "PurchaseOrderItemText": "Office chair, black",
+   "Plant": "DE10",
+   "OrderQuantity": "12",
+   "PurchaseOrderQuantityUnit": "ST",
+   "NetPriceAmount": "219.00",
+   "NetPriceQuantity": "1",
+   "TaxCode": "V1",
+   "GoodsReceiptIsExpected": true
+  },
+  {
+   "PurchaseOrder": "4500001007",
+   "PurchaseOrderItem": "00010",
+   "PurchaseOrderItemText": "Cable LiYY 4x0.75, 50 m",
+   "Plant": "DE10",
+   "OrderQuantity": "100",
+   "PurchaseOrderQuantityUnit": "ROL",
+   "NetPriceAmount": "12.40",
+   "NetPriceQuantity": "1",
+   "TaxCode": "V1",
+   "GoodsReceiptIsExpected": true
+  }
+ ],
+ "API_MATERIAL_DOCUMENT_SRV/A_MaterialDocumentItem": [
+  {
+   "MaterialDocument": "5000002001",
+   "MaterialDocumentYear": "2026",
+   "MaterialDocumentItem": "1",
+   "GoodsMovementType": "101",
+   "PurchaseOrder": "4500001001",
+   "PurchaseOrderItem": "00010",
+   "QuantityInEntryUnit": "10",
+   "EntryUnit": "ST"
+  },
+  {
+   "MaterialDocument": "5000002001",
+   "MaterialDocumentYear": "2026",
+   "MaterialDocumentItem": "2",
+   "GoodsMovementType": "101",
+   "PurchaseOrder": "4500001001",
+   "PurchaseOrderItem": "00020",
+   "QuantityInEntryUnit": "25",
+   "EntryUnit": "ST"
+  },
+  {
+   "MaterialDocument": "5000002002",
+   "MaterialDocumentYear": "2026",
+   "MaterialDocumentItem": "1",
+   "GoodsMovementType": "101",
+   "PurchaseOrder": "4500001002",
+   "PurchaseOrderItem": "00010",
+   "QuantityInEntryUnit": "120",
+   "EntryUnit": "KAR"
+  },
+  {
+   "MaterialDocument": "5000002003",
+   "MaterialDocumentYear": "2026",
+   "MaterialDocumentItem": "1",
+   "GoodsMovementType": "101",
+   "PurchaseOrder": "4500001003",
+   "PurchaseOrderItem": "00010",
+   "QuantityInEntryUnit": "1000",
+   "EntryUnit": "ST"
+  },
+  {
+   "MaterialDocument": "5000002004",
+   "MaterialDocumentYear": "2026",
+   "MaterialDocumentItem": "1",
+   "GoodsMovementType": "101",
+   "PurchaseOrder": "4500001005",
+   "PurchaseOrderItem": "00010",
+   "QuantityInEntryUnit": "10",
+   "EntryUnit": "ST"
+  },
+  {
+   "MaterialDocument": "5000002005",
+   "MaterialDocumentYear": "2026",
+   "MaterialDocumentItem": "1",
+   "GoodsMovementType": "101",
+   "PurchaseOrder": "4500001006",
+   "PurchaseOrderItem": "00010",
+   "QuantityInEntryUnit": "12",
+   "EntryUnit": "ST"
+  },
+  {
+   "MaterialDocument": "5000002006",
+   "MaterialDocumentYear": "2026",
+   "MaterialDocumentItem": "1",
+   "GoodsMovementType": "122",
+   "PurchaseOrder": "4500001006",
+   "PurchaseOrderItem": "00010",
+   "QuantityInEntryUnit": "2",
+   "EntryUnit": "ST"
+  },
+  {
+   "MaterialDocument": "5000002007",
+   "MaterialDocumentYear": "2026",
+   "MaterialDocumentItem": "1",
+   "GoodsMovementType": "101",
+   "PurchaseOrder": "4500001007",
+   "PurchaseOrderItem": "00010",
+   "QuantityInEntryUnit": "100",
+   "EntryUnit": "ROL"
+  }
+ ],
+ "API_SUPPLIERINVOICE_PROCESS_SRV/A_SupplierInvoice": [
+  {
+   "SupplierInvoice": "5105700001",
+   "FiscalYear": "2026",
+   "CompanyCode": "DE01",
+   "InvoicingParty": "0000100001",
+   "SupplierInvoiceIDByInvcgParty": "RE-2026-2090",
+   "DocumentDate": "/Date(1793145600000)/",
+   "DocumentCurrency": "EUR",
+   "InvoiceGrossAmount": "885.36",
+   "IsReversed": false
+  },
+  {
+   "SupplierInvoice": "5105700002",
+   "FiscalYear": "2026",
+   "CompanyCode": "DE01",
+   "InvoicingParty": "0000100001",
+   "SupplierInvoiceIDByInvcgParty": "RE-2026-2085",
+   "DocumentDate": "/Date(1792972800000)/",
+   "DocumentCurrency": "EUR",
+   "InvoiceGrossAmount": "885.36",
+   "IsReversed": true
+  }
+ ],
+ "API_SUPPLIERINVOICE_PROCESS_SRV/A_SuplrInvcItemPurOrdRef": [
+  {
+   "SupplierInvoice": "5105700001",
+   "FiscalYear": "2026",
+   "SupplierInvoiceItem": "1",
+   "PurchaseOrder": "4500001007",
+   "PurchaseOrderItem": "00010",
+   "QuantityInPurchaseOrderUnit": "60",
+   "PurchaseOrderQuantityUnit": "ROL",
+   "SupplierInvoiceItemAmount": "744.00"
+  },
+  {
+   "SupplierInvoice": "5105700002",
+   "FiscalYear": "2026",
+   "SupplierInvoiceItem": "1",
+   "PurchaseOrder": "4500001007",
+   "PurchaseOrderItem": "00010",
+   "QuantityInPurchaseOrderUnit": "60",
+   "PurchaseOrderQuantityUnit": "ROL",
+   "SupplierInvoiceItemAmount": "744.00"
+  }
+ ]
+}

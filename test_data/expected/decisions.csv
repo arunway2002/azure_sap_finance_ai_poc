@@ -1,0 +1,16 @@
+file,expected_decision,expected_findings,why
+INV_01_full_match.pdf,READY_TO_POST,,Everything agrees
+INV_02_partial_delivery.pdf,READY_TO_POST,,Invoice for the 120 boxes received so far
+INV_03_dutch_supplier.pdf,READY_TO_POST,,"Supplier in another EU country, no VAT charged"
+INV_04_price_above_order.pdf,NEEDS_REVIEW,PRICE_ABOVE_PO,Price is 5% above the order
+INV_05_price_in_tolerance.pdf,READY_TO_POST,,"Price is 1% above the order, 2% is allowed"
+INV_06_more_than_received.pdf,NEEDS_REVIEW,QUANTITY_ABOVE_RECEIPT,"200 invoiced, 120 received"
+INV_07_no_goods_receipt.pdf,NEEDS_REVIEW,NO_GOODS_RECEIPT,Goods have not arrived
+INV_08_duplicate_number.pdf,BLOCKED,DUPLICATE_INVOICE,Same number is already posted in SAP
+INV_09_changed_bank_account.pdf,BLOCKED,BANK_ACCOUNT_CHANGED,Possible fraud: IBAN is not in the supplier master
+INV_10_blocked_supplier.pdf,BLOCKED,SUPPLIER_BLOCKED,Supplier is blocked in SAP
+INV_11_wrong_total.pdf,NEEDS_REVIEW,TOTAL_WRONG,Printed total is 100 EUR too high
+INV_12_unknown_order.pdf,NEEDS_REVIEW,PO_NOT_FOUND,Order number does not exist
+INV_13_missing_order.pdf,NEEDS_REVIEW,PO_MISSING,No order number printed
+INV_14_scanned_after_return.pdf,READY_TO_POST,,"Scan without text. 12 chairs received, 2 returned, 10 invoiced"
+INV_15_already_invoiced.pdf,NEEDS_REVIEW,QUANTITY_ABOVE_RECEIPT,60 of 100 were invoiced before

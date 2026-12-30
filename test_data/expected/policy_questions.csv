@@ -1,0 +1,9 @@
+question,expected_answer,source_policy,source_section
+"Who may approve an invoice of 4,500 EUR?","A department manager (limit 10,000 EUR)",POL-01,4 Approval limits
+How much may the price be above the purchase order?,Up to 2 percent without a review,POL-01,3 Price differences
+The IBAN on an invoice is new. What must I do?,Master data team calls the supplier on the number stored in SAP; a second person confirms,POL-02,2 New bank details
+Who can unblock a supplier?,Only the head of accounting,POL-02,4 Blocked suppliers
+The goods have not arrived. How long does the invoice wait?,"Up to ten working days, then the buyer decides",POL-03,3 Missing goods receipt
+On which days are suppliers paid?,Tuesday and Thursday,POL-03,5 Payment run
+May I approve an invoice that I corrected myself?,"No, four-eyes principle",POL-01,5 Four-eyes principle
+How many vacation days do employees have?,The assistant must say that the policies do not answer this,none,none

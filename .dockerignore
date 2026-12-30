@@ -1,0 +1,5 @@
+**
+!sap_connector
+!test_data/sap
+sap_connector/tests
+**/__pycache__
