@@ -11,8 +11,8 @@ locals {
   images = { for name in ["invoice-backend", "invoice-ui", "sap-connector", "sap-simulator"] : name => "${local.registry.server}/${name}:${var.image_tag}" }
 
   models = {
-    "gpt-5.6-luna"           = { version = "2026-07-09", sku = "DataZoneStandard", capacity = var.model_capacity }
-    "text-embedding-3-small" = { version = "1", sku = "Standard", capacity = var.model_capacity }
+    (var.chat_model.name)    = { version = var.chat_model.version, sku = var.chat_model.sku, capacity = var.model_capacity }
+    "text-embedding-3-small" = { version = "1", sku = "DataZoneStandard", capacity = var.model_capacity }
   }
 
   # What every container of this project gets. APP and SETUP differ only in the identity.
@@ -31,6 +31,7 @@ locals {
   }
   azure_env = {
     FOUNDRY_ENDPOINT = module.ai_foundry.endpoint
+    CHAT_MODEL       = var.chat_model.name
     STORAGE_ACCOUNT  = module.storage.account_name
     QUEUE_NAME       = module.storage.queue_name
   }

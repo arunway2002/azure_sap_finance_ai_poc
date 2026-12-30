@@ -36,6 +36,10 @@ variable "sap_api_key" {
   type        = string
   sensitive   = true
   ephemeral   = true
+  validation {
+    condition     = length(var.sap_api_key) > 0
+    error_message = "The SAP key is empty. For the simulator type any text, for example: export TF_VAR_sap_api_key=simulator"
+  }
 }
 
 variable "finance_director" {
@@ -48,4 +52,10 @@ variable "user_object_ids" {
   description = "More people who may sign in, for example { max = \"object ID from Entra\" }. You are always on the list."
   type        = map(string)
   default     = {}
+}
+
+variable "chat_model" {
+  description = "Model for the assistant and Content Understanding. A free trial cannot use gpt-5.6-luna: take gpt-4.1-mini, version 2025-04-14, sku Standard."
+  type        = object({ name = string, version = string, sku = string })
+  default     = { name = "gpt-5.6-luna", version = "2026-07-09", sku = "DataZoneStandard" }
 }
