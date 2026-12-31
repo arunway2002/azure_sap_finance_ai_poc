@@ -7,16 +7,16 @@ answers questions about the company's invoice policies and shows its sources.
 ![Architecture](docs/architecture.png)
 
 **Status:** complete code for a proof of concept. Everything that runs on a computer is tested end to end with
-the SAP simulator. The Terraform code is validated and tested with mocked Azure answers; the first
-deployment of dev to a real subscription is in progress.
+the SAP simulator. The Terraform code is validated and tested with mocked Azure answers, and dev runs
+in a real subscription (version 1.0.1). The agent team is tested on a computer only; its deployment to Azure is still open.
 
 | Folder | Content |
 |---|---|
-| `docs/` | [Azure setup guide](docs/Azure_Setup_Guide.docx) (all steps), [plan](docs/SAP_Azure_Finance_POC_Plan.docx), architecture picture and draw.io file |
+| `docs/` | [Azure setup guide](docs/Azure_Setup_Guide.docx) (all steps), the original [plan](docs/SAP_Azure_Finance_POC_Plan.docx), architecture picture and draw.io file |
 | `docs/Agent_Guide.docx` | [Agent guide](docs/Agent_Guide.docx): set up, run and validate the agent team, on your computer and in AI Foundry |
 | `docs/Agent_Azure_Guide.docx` | [Agent team in Azure](docs/Agent_Azure_Guide.docx): step by step, with the expected result of each step |
 | `docs/requirements/` | [BRD](docs/requirements/BRD.docx) (business), [PRD](docs/requirements/PRD.docx) (product), [FRD](docs/requirements/FRD.docx) (functions, rules, traceability) |
-| `docs/data_model/` | [Data_Model.drawio](docs/data_model/Data_Model.drawio) with conceptual, logical and physical model and [ERD](docs/data_model/ERD.png), and the [process flow](docs/data_model/Process_Flow.png) |
+| `docs/data_model/` | [Data_Model.drawio](docs/data_model/Data_Model.drawio) with conceptual, logical and physical model (27 tables) and [ERD](docs/data_model/ERD.png), and the [process flow](docs/data_model/Process_Flow.png) |
 | `docs/sap_reference/` | [SAP tables in Excel](docs/sap_reference/SAP_Tables.xlsx), [ERD of the SAP tables this POC uses](docs/sap_reference/POC_SAP_ERD.png), and a [reference ERD of 120 core SAP tables](docs/sap_reference/SAP_Reference_ERD.drawio) for future POCs |
 | `infra/` | Terraform modules, environments shared, dev, uat and prod, scripts for state, images and releases |
 | `backend/` | FastAPI backend, MCP server with 8 read-only tools, jobs |
@@ -41,6 +41,7 @@ All companies, bank accounts and documents in this repository are made up.
 - **RAG:** policies in Blob Storage, vectors and keyword search in PostgreSQL, answers with sources.
 - **Agent team (optional):** a supervisor asks an invoice, SAP, policy and review agent one after the other. Every step is logged in
   PostgreSQL and shown on the page *Agent runs*. The agents only read. They are switched off until you switch them on.
+  Use them with the SAP simulator: SAP limits AI agents on its APIs, so a company's SAP team must agree first.
 - **Azure without passwords:** managed identities for database, storage and AI. Two secrets stay in Key Vault.
 
 ## Run it on your computer
