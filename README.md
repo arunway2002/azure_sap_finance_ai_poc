@@ -14,6 +14,7 @@ deployment of dev to a real subscription is in progress.
 |---|---|
 | `docs/` | [Azure setup guide](docs/Azure_Setup_Guide.docx) (all steps), [plan](docs/SAP_Azure_Finance_POC_Plan.docx), architecture picture and draw.io file |
 | `docs/Agent_Guide.docx` | [Agent guide](docs/Agent_Guide.docx): set up, run and validate the agent team, on your computer and in AI Foundry |
+| `docs/Agent_Azure_Guide.docx` | [Agent team in Azure](docs/Agent_Azure_Guide.docx): step by step, with the expected result of each step |
 | `docs/requirements/` | [BRD](docs/requirements/BRD.docx) (business), [PRD](docs/requirements/PRD.docx) (product), [FRD](docs/requirements/FRD.docx) (functions, rules, traceability) |
 | `docs/data_model/` | [Data_Model.drawio](docs/data_model/Data_Model.drawio) with conceptual, logical and physical model and [ERD](docs/data_model/ERD.png), and the [process flow](docs/data_model/Process_Flow.png) |
 | `docs/sap_reference/` | [SAP tables in Excel](docs/sap_reference/SAP_Tables.xlsx), [ERD of the SAP tables this POC uses](docs/sap_reference/POC_SAP_ERD.png), and a [reference ERD of 120 core SAP tables](docs/sap_reference/SAP_Reference_ERD.drawio) for future POCs |

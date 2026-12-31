@@ -1,7 +1,8 @@
 # What the agents in AI Foundry need: traces, access to the MCP servers and permissions.
 # The agents themselves come from agents/deploy.py, because each release makes a new agent version.
 locals {
-  foundry_user = "/providers/Microsoft.Authorization/roleDefinitions/53ca6127-db72-4b80-b1b0-d745d6d5456d" # role "Foundry User"
+  roles        = "/subscriptions/${split("/", var.account_id)[2]}/providers/Microsoft.Authorization/roleDefinitions"
+  foundry_user = "${local.roles}/53ca6127-db72-4b80-b1b0-d745d6d5456d" # role "Foundry User"
   connection   = "Microsoft.CognitiveServices/accounts/projects/connections@2025-04-01-preview"
 }
 
@@ -80,7 +81,7 @@ resource "azurerm_role_assignment" "project" {
 
 resource "azurerm_role_assignment" "deployer" { # the person who runs agents/deploy.py: role "Foundry Project Manager"
   scope              = var.project.id
-  role_definition_id = "/providers/Microsoft.Authorization/roleDefinitions/eadc314b-1a2d-4efa-be10-5d325db5065e"
+  role_definition_id = "${local.roles}/eadc314b-1a2d-4efa-be10-5d325db5065e"
   principal_id       = var.deployer_id
 }
 
