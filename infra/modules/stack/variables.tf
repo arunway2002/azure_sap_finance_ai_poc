@@ -156,3 +156,17 @@ variable "chat_model" {
   type        = object({ name = string, version = string, sku = string })
   default     = { name = "gpt-5.6-luna", version = "2026-07-09", sku = "DataZoneStandard" }
 }
+
+variable "agents" {
+  description = "The agent team. off = not created, foundry = supervisor as hosted agent in AI Foundry, container = supervisor in Container Apps."
+  type        = string
+  default     = "off"
+  validation {
+    condition     = contains(["off", "foundry", "container"], var.agents)
+    error_message = "Use off, foundry or container."
+  }
+  validation {
+    condition     = var.agents == "off" || var.private_network == null
+    error_message = "The agents need the environment without a private network, because AI Foundry must reach the database and the MCP servers."
+  }
+}

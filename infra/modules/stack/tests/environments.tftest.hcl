@@ -77,3 +77,48 @@ run "demo_users_are_refused_in_prod" {
   }
   expect_failures = [var.demo_users]
 }
+
+run "agents_are_off_by_default" {
+  command = plan
+  variables {
+    environment = "dev"
+  }
+  assert {
+    condition     = length(module.sap_mcp) + length(module.agents) + length(module.supervisor) == 0 && output.agents == null
+    error_message = "Without agents = foundry nothing of the agent route may be created."
+  }
+}
+
+run "agents_in_foundry" {
+  command = plan
+  variables {
+    environment = "dev"
+    agents      = "foundry"
+  }
+  assert {
+    condition     = length(module.sap_mcp) == 1 && length(module.agents) == 1 && length(module.supervisor) == 0
+    error_message = "AI Foundry runs the supervisor, so no container app is needed for it."
+  }
+}
+
+run "agents_in_a_container" {
+  command = plan
+  variables {
+    environment = "dev"
+    agents      = "container"
+  }
+  assert {
+    condition     = length(module.supervisor) == 1
+    error_message = "Plan B needs the supervisor as a container app."
+  }
+}
+
+run "agents_need_public_access" {
+  command = plan
+  variables {
+    environment     = "uat"
+    private_network = "10.20.0.0/24"
+    agents          = "foundry"
+  }
+  expect_failures = [var.agents]
+}

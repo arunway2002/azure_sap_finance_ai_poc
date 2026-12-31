@@ -17,6 +17,7 @@ x-backend: &backend
     AUTH_MODE: demo
     LLM_BASE_URL: ${LLM_BASE_URL:-}
     CHAT_MODEL: ${CHAT_MODEL:-gpt-5.6-luna}
+    AGENTS_ENABLED: ${AGENTS_ENABLED:-false}
   volumes: ["files:/data"]
 
 services:
@@ -74,6 +75,45 @@ services:
     ports: ["127.0.0.1:${UI_PORT:-3010}:8080"]
     depends_on:
       api: {condition: service_healthy}
+
+  # The agent team. These two start only with COMPOSE_PROFILES=agents in .env (and AGENTS_ENABLED=true for the menu entry).
+  sap-mcp:                       # MCP server that reads SAP live
+    profiles: ["agents"]
+    build: {context: ., dockerfile: sap_mcp/Dockerfile}
+    environment:
+      SAP_MODE: simulator
+      SAP_BASE_URL: http://sap-simulator:8020
+      SAP_API_KEY: ${SAP_API_KEY}
+      MCP_API_KEY: ${MCP_API_KEY}
+    ports: ["127.0.0.1:${SAP_MCP_PORT:-8030}:8030"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8030/health')"]
+      interval: 3s
+      retries: 20
+    depends_on:
+      sap-simulator: {condition: service_healthy}
+
+  supervisor:                    # in Azure this container is a hosted agent in AI Foundry
+    profiles: ["agents"]
+    build: {context: ., dockerfile: agents/Dockerfile}
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: ${PGDATABASE}
+      PGUSER: ${PGUSER}
+      PGPASSWORD: ${PGPASSWORD}
+      MCP_API_KEY: ${MCP_API_KEY}
+      SAP_MCP_URL: http://sap-mcp:8030/mcp
+      INVOICE_MCP_URL: http://api:8000/mcp
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      CHAT_MODEL: ${CHAT_MODEL:-gpt-5.6-luna}
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8088/readiness')"]
+      interval: 5s
+      retries: 20
 
 volumes:
   db_data:

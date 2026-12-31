@@ -1,0 +1,37 @@
+meta {
+  name: List SAP tools
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{sap_mcp_url}}/mcp
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{mcp_key}}
+  Accept: application/json, text/event-stream
+  MCP-Protocol-Version: 2025-06-18
+}
+
+body:json {
+  {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/list",
+    "params": {}
+  }
+}
+
+script:pre-request {
+  if (!bru.getVar("agents")) bru.runner.skipRequest();
+}
+
+tests {
+  test("five tools that read SAP", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().result.tools).to.have.length(5);
+  });
+}

@@ -25,3 +25,7 @@ output "ai_foundry" {
 output "jobs" {
   value = module.stack.jobs
 }
+
+output "agents" {
+  value = module.stack.agents
+}

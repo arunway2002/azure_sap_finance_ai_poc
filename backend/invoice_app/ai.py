@@ -17,6 +17,12 @@ def token():
     return _token_provider()()
 
 
+def project_token():
+    """Token for the agents in AI Foundry. They use another address than the models."""
+    from azure.identity import DefaultAzureCredential
+    return DefaultAzureCredential().get_token("https://ai.azure.com/.default").token
+
+
 @lru_cache
 def _client():
     from openai import OpenAI

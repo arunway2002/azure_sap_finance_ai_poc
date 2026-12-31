@@ -1,0 +1,32 @@
+meta {
+  name: Start a run
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/api/agent/runs
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "question": "Which invoices are blocked and what does the policy say?"
+  }
+}
+
+script:pre-request {
+  if (!bru.getVar("agents")) bru.runner.skipRequest();
+}
+
+script:post-response {
+  bru.setVar("run_id", res.getBody().run_id);
+}
+
+tests {
+  test("the run is accepted", () => {
+    expect(res.getStatus()).to.equal(202);
+    expect(res.getBody().run_id).to.be.a("number");
+  });
+}

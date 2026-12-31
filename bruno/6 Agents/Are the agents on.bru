@@ -1,0 +1,26 @@
+meta {
+  name: Are the agents on
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/api/agent/info
+  body: none
+  auth: none
+}
+
+script:post-response {
+  bru.setVar("agents", res.getBody().enabled);
+}
+
+tests {
+  test("says if the agents are switched on", () => {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().enabled).to.be.a("boolean");
+  });
+}
+
+docs {
+  The other requests of this folder are skipped when the agents are switched off.
+}

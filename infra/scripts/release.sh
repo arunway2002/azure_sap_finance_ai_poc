@@ -23,6 +23,9 @@ job read invoice-backend
 job policies invoice-backend
 job sap sap-connector
 [[ -z "$(az containerapp list --resource-group "$group" --query "[?name=='ca-$name-sap'].name" --output tsv)" ]] || app sap sap-simulator
+exists() { [[ -n "$(az containerapp list --resource-group "$group" --query "[?name=='ca-$name-$1'].name" --output tsv)" ]]; }
+if exists sapmcp; then app sapmcp sap-mcp; fi          # only when the agents are switched on
+if exists agent; then app agent invoice-supervisor; fi # only plan B. In AI Foundry: agents/deploy.py deploy --tag <tag>
 app api invoice-backend
 app ui invoice-ui
 echo "Version $tag is running in $2."

@@ -29,3 +29,8 @@ output "secret_ids" {
     sap-api-key = azurerm_key_vault_secret.sap_api_key.versionless_id
   }
 }
+
+output "key_vault_id" {
+  value      = azurerm_key_vault.this.id
+  depends_on = [azurerm_key_vault_secret.mcp_api_key]
+}

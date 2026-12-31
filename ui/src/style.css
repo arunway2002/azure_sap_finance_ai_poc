@@ -47,3 +47,6 @@ button, .button { cursor: pointer; } button:hover:not(:disabled), .button:hover 
 .answer { font-size: 16px; white-space: pre-wrap; } .sources { padding-left: 20px; } .sources p { margin: 2px 0 12px; }
 pre { overflow: auto; background: var(--page); padding: 12px; border-radius: 6px; font-size: 13px; } summary { cursor: pointer; margin-top: 10px; }
 @media (max-width: 1000px) { .split { grid-template-columns: minmax(0, 1fr); } .pdf { position: static; height: 70vh; } .user { margin-left: 0; } main { padding: 16px 14px 40px; } }
+.trace { list-style: none; margin: 0; padding: 0; } .trace > li { border-top: 1px solid var(--line); } .trace > li:first-child { border-top: 0; } .trace .inner { margin-left: 28px; }
+.trace summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0; padding: 9px 4px; } .trace summary > :first-child { flex: 1 1 260px; } .trace summary:hover { background: var(--page); }
+.trace h3 { font-size: 13px; margin: 8px 0 4px; color: var(--muted); } .trace pre { margin: 0 0 10px; max-height: 340px; white-space: pre-wrap; overflow-wrap: anywhere; }

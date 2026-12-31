@@ -26,3 +26,21 @@ output "ai_foundry" {
 output "jobs" {
   value = { for key, job in module.job : key => job.name }
 }
+
+output "agents" {
+  description = "Values for agents/deploy.py. Null when the agents are switched off."
+  value = var.agents == "off" ? null : {
+    project_endpoint = module.ai_foundry.project.endpoint
+    project_id       = module.ai_foundry.project.id
+    supervisor_place = var.agents
+    supervisor_image = local.images["invoice-supervisor"]
+    model            = var.chat_model.name
+    sap_mcp_url      = "${module.sap_mcp[0].url}/mcp"
+    invoice_mcp_url  = "${module.ui.url}/mcp"
+    database_host    = module.database.host
+    database_name    = module.database.database_name
+    setup_job        = module.job["setup"].name
+    resource_group   = module.foundation.resource_group.name
+    traces           = module.agents[0].traces
+  }
+}

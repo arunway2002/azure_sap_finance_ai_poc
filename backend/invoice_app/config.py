@@ -23,6 +23,12 @@ AUTH_MODE = os.environ.get("AUTH_MODE", "demo")
 DEMO_USERS = AUTH_MODE == "demo" or flag("DEMO_USERS")
 MCP_API_KEY = os.environ.get("MCP_API_KEY", "")
 
+# Agent route. Off = the app works without it and the menu entry is hidden.
+AGENTS_ENABLED = flag("AGENTS_ENABLED")
+AGENT_URL = os.environ.get("AGENT_URL", "http://supervisor:8088/invocations")     # the supervisor: local container or AI Foundry
+AGENT_PROJECT_ENDPOINT = os.environ.get("AGENT_PROJECT_ENDPOINT", "")             # set when the agents run in AI Foundry
+SUPERVISOR = "invoice-supervisor"                                                 # hosted agent, and its database user
+
 MAX_FILE_BYTES = 10 * 1024 * 1024
 MAX_PAGES = 10
 

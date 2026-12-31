@@ -1,12 +1,16 @@
 **
 !sap_connector
 !backend
+!agents
+!sap_mcp
 !database
 !ui
 !test_data/sap
 !test_data/policies
 sap_connector/tests
 backend/tests
+agents/tests
+sap_mcp/tests
 ui/node_modules
 ui/dist
 **/__pycache__

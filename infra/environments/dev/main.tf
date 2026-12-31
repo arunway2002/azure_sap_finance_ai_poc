@@ -12,6 +12,7 @@ module "stack" {
   sap_api_key      = var.sap_api_key
   finance_director = var.finance_director
   user_object_ids  = var.user_object_ids
+  agents           = var.agents
 
   monthly_budget          = 30
   demo_users              = true

@@ -15,7 +15,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, ConfigDict, Field
 from sap_client import SapError
 
-from . import config, invoices, policies, sap
+from . import agent_api, config, invoices, policies, sap
 from .config import AppError
 from .db import row
 from .mcp_server import server
@@ -229,4 +229,5 @@ def ask_assistant(body: Question, user: User):
 
 
 app.include_router(api)
+app.include_router(agent_api.router)
 app.router.routes.extend(mcp_app.routes)

@@ -13,6 +13,7 @@ deployment of dev to a real subscription is in progress.
 | Folder | Content |
 |---|---|
 | `docs/` | [Azure setup guide](docs/Azure_Setup_Guide.docx) (all steps), [plan](docs/SAP_Azure_Finance_POC_Plan.docx), architecture picture and draw.io file |
+| `docs/Agent_Guide.docx` | [Agent guide](docs/Agent_Guide.docx): set up, run and validate the agent team, on your computer and in AI Foundry |
 | `docs/requirements/` | [BRD](docs/requirements/BRD.docx) (business), [PRD](docs/requirements/PRD.docx) (product), [FRD](docs/requirements/FRD.docx) (functions, rules, traceability) |
 | `docs/data_model/` | [Data_Model.drawio](docs/data_model/Data_Model.drawio) with conceptual, logical and physical model and [ERD](docs/data_model/ERD.png), and the [process flow](docs/data_model/Process_Flow.png) |
 | `docs/sap_reference/` | [SAP tables in Excel](docs/sap_reference/SAP_Tables.xlsx), [ERD of the SAP tables this POC uses](docs/sap_reference/POC_SAP_ERD.png), and a [reference ERD of 120 core SAP tables](docs/sap_reference/SAP_Reference_ERD.drawio) for future POCs |
@@ -20,7 +21,9 @@ deployment of dev to a real subscription is in progress.
 | `backend/` | FastAPI backend, MCP server with 8 read-only tools, jobs |
 | `ui/` | React UI, served by nginx |
 | `sap_connector/` | Reads SAP OData into PostgreSQL; SAP simulator |
-| `database/` | Table scripts 01 to 05: SAP copy, invoices, policy search, matching rules |
+| `sap_mcp/` | SAP MCP server: 5 read-only tools that read SAP live over OData |
+| `agents/` | Agent team: supervisor (LangGraph), four sub-agents, deployment script for AI Foundry |
+| `database/` | Table scripts 01 to 06: SAP copy, invoices, policy search, matching rules, agent runs |
 | `bruno/` | API and MCP requests with tests for Bruno |
 | `test_data/` | 15 invoice PDFs, 3 policy PDFs, SAP records, expected results |
 | `tools/` | Builds the test data, checks the rules, tests the running app |
@@ -35,6 +38,8 @@ All companies, bank accounts and documents in this repository are made up.
 - **SAP:** purchase-to-pay flow, journal entry preview as in MIRO, posting to the simulator with a CSRF token,
   payables by due date, live reads from the SAP API sandbox.
 - **RAG:** policies in Blob Storage, vectors and keyword search in PostgreSQL, answers with sources.
+- **Agent team (optional):** a supervisor asks an invoice, SAP, policy and review agent one after the other. Every step is logged in
+  PostgreSQL and shown on the page *Agent runs*. The agents only read. They are switched off until you switch them on.
 - **Azure without passwords:** managed identities for database, storage and AI. Two secrets stay in Key Vault.
 
 ## Run it on your computer
@@ -57,6 +62,10 @@ You need Docker Desktop. The text layer of the PDFs is read locally, so Azure is
 
 3. Open <http://localhost:3010> and upload the PDFs from `test_data/invoices`. Change the person at the top right to
    approve: Anna uploads, Max approves up to 10,000 EUR. The API description is at <http://localhost:8010/api/docs>.
+
+To switch on the agent team, remove the `#` from `AGENTS_ENABLED` and `COMPOSE_PROFILES` in `.env` and start again
+with `docker compose up --build -d --wait ui sap-mcp supervisor`. Without a model the agents collect the facts but
+write no text.
 
 Stop with `docker compose down`. Add `-v` to delete the local database as well.
 
@@ -96,12 +105,15 @@ Without `--cli` the Inspector opens in the browser.
 ```bash
 set -a; source .env; set +a
 python3 tools/smoke_test.py                                     # 41 checks of the running app, needs an empty database
-(cd bruno && npx @usebruno/cli@4 run --env local)               # 20 requests with tests
+python3 tools/agent_test.py                                     # 13 checks of the agent team, after the smoke test
+(cd bruno && npx @usebruno/cli@4 run --env local)               # 24 requests with tests
 
 python3 -m venv .venv
 .venv/bin/pip install -r backend/requirements.txt -r sap_connector/requirements.txt -r sap_connector/requirements-simulator.txt pytest httpx
 .venv/bin/python -m pytest backend/tests
 .venv/bin/python -m pytest sap_connector/tests
+.venv/bin/python -m pytest sap_mcp/tests
+.venv/bin/pip install -r agents/requirements.txt && .venv/bin/python -m pytest agents/tests
 .venv/bin/python tools/check_expected.py                        # the rules for all 15 invoices
 ```
 

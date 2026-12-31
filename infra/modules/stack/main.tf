@@ -8,7 +8,7 @@ locals {
     id     = "/subscriptions/${var.subscription_id}/resourceGroups/rg-${var.project}-shared/providers/Microsoft.ContainerRegistry/registries/${var.registry_name}"
     server = "${var.registry_name}.azurecr.io"
   }
-  images = { for name in ["invoice-backend", "invoice-ui", "sap-connector", "sap-simulator"] : name => "${local.registry.server}/${name}:${var.image_tag}" }
+  images = { for name in ["invoice-backend", "invoice-ui", "sap-connector", "sap-simulator", "sap-mcp", "invoice-supervisor"] : name => "${local.registry.server}/${name}:${var.image_tag}" }
 
   models = {
     (var.chat_model.name)    = { version = var.chat_model.version, sku = var.chat_model.sku, capacity = var.model_capacity }
@@ -36,6 +36,13 @@ locals {
     QUEUE_NAME       = module.storage.queue_name
   }
   sap_secret = { SAP_API_KEY = { name = "sap-api-key", key_vault_secret_id = module.foundation.secret_ids["sap-api-key"] } }
+  # Where the API finds the supervisor. The address of plan B is built from the name, because the supervisor itself needs the API. Empty when the agents are switched off, then nothing below changes.
+  project_env = var.agents == "off" ? {} : { AGENT_PROJECT_ENDPOINT = module.ai_foundry.project.endpoint }
+  agent_env = var.agents == "off" ? {} : merge(local.project_env, {
+    AGENTS_ENABLED = "true"
+    AGENT_URL = (var.agents == "foundry" ? "${module.ai_foundry.project.endpoint}/agents/invoice-supervisor/endpoint/protocols/invocations?api-version=v1" :
+    "https://ca-${local.name}-agent.internal.${module.container_env.default_domain}/invocations")
+  })
   mcp_secret = { MCP_API_KEY = { name = "mcp-api-key", key_vault_secret_id = module.foundation.secret_ids["mcp-api-key"] } }
 }
 
@@ -130,7 +137,7 @@ module "api" {
   health_path     = "/api/health"
   cpu             = 0.5
   min_replicas    = var.min_replicas
-  env = merge(local.database_env["app"], local.sap_env, local.azure_env, {
+  env = merge(local.database_env["app"], local.sap_env, local.azure_env, local.agent_env, {
     AUTH_MODE  = "entra"
     DEMO_USERS = tostring(var.demo_users)
   })
@@ -160,6 +167,61 @@ module "sign_in" {
   user_object_ids  = merge({ owner = data.azuread_client_config.current.object_id }, var.user_object_ids)
 }
 
+# ---- Agents: only with agents = "foundry" or "container" ----
+
+module "sap_mcp" { # public, because AI Foundry calls it from outside. Protected by the MCP key.
+  source          = "../container_app"
+  count           = var.agents == "off" ? 0 : 1
+  name            = "ca-${local.name}-sapmcp"
+  resource_group  = module.foundation.resource_group
+  environment_id  = module.container_env.id
+  image           = local.images["sap-mcp"]
+  registry_server = local.registry.server
+  identity_id     = module.foundation.identities["app"].id
+  public          = true
+  port            = 8030
+  health_path     = "/health"
+  env             = local.sap_env
+  secrets         = merge(local.sap_secret, local.mcp_secret)
+}
+
+module "agents" {
+  source                     = "../agents"
+  count                      = var.agents == "off" ? 0 : 1
+  name                       = local.name
+  resource_group             = module.foundation.resource_group
+  log_analytics_workspace_id = module.foundation.log_analytics_workspace_id
+  project                    = module.ai_foundry.project
+  account_id                 = module.ai_foundry.account_id
+  registry_id                = local.registry.id
+  principal_ids              = { for key, i in module.foundation.identities : key => i.principal_id }
+  mcp_servers                = { sap-mcp = "${module.sap_mcp[0].url}/mcp", invoice-mcp = "${module.ui.url}/mcp" }
+  deployer_id                = data.azuread_client_config.current.object_id
+  key_vault_id               = module.foundation.key_vault_id
+  secret_version             = var.secret_version
+}
+
+module "supervisor" { # plan B: the same container here, if the subscription cannot run hosted agents in AI Foundry
+  source          = "../container_app"
+  count           = var.agents == "container" ? 1 : 0
+  name            = "ca-${local.name}-agent"
+  resource_group  = module.foundation.resource_group
+  environment_id  = module.container_env.id
+  image           = local.images["invoice-supervisor"]
+  registry_server = local.registry.server
+  identity_id     = module.foundation.identities["app"].id
+  port            = 8088
+  health_path     = "/readiness"
+  cpu             = 0.5
+  max_replicas    = 1
+  env = merge(local.database_env["app"], local.project_env, {
+    CHAT_MODEL      = var.chat_model.name
+    SAP_MCP_URL     = "${module.sap_mcp[0].url}/mcp"
+    INVOICE_MCP_URL = "${module.ui.url}/mcp"
+  })
+  secrets = local.mcp_secret
+}
+
 # ---- Jobs ----
 
 locals {
@@ -169,7 +231,7 @@ locals {
       image    = "invoice-backend"
       command  = ["python", "-m", "invoice_app.jobs", "setup"]
       identity = "setup"
-      env = merge(local.database_env["setup"], local.azure_env, {
+      env = merge(local.database_env["setup"], local.azure_env, local.project_env, {
         APP_DB_ROLE      = module.foundation.identities["app"].name
         FINANCE_DIRECTOR = var.finance_director
       })

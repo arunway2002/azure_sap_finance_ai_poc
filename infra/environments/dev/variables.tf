@@ -71,3 +71,9 @@ variable "chat_model" {
   type        = object({ name = string, version = string, sku = string })
   default     = { name = "gpt-5.6-luna", version = "2026-07-09", sku = "DataZoneStandard" }
 }
+
+variable "agents" {
+  description = "The agent team: off, foundry or container. See docs/Agent_Guide.docx."
+  type        = string
+  default     = "off"
+}
