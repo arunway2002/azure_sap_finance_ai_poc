@@ -170,3 +170,39 @@ variable "agents" {
     error_message = "The agents need the environment without a private network, because AI Foundry must reach the database and the MCP servers."
   }
 }
+
+variable "databricks" {
+  description = "Azure Databricks workspace: off or on. It costs money every day while it exists, also without use."
+  type        = string
+  default     = "off"
+  validation {
+    condition     = contains(["off", "on"], var.databricks)
+    error_message = "Use off or on."
+  }
+}
+
+variable "genie_agent_id" {
+  description = "ID of the Genie Agent in Databricks that the supervisor may ask. Empty = the agents work without Genie."
+  type        = string
+  default     = ""
+  validation {
+    condition     = var.genie_agent_id == "" || (var.databricks == "on" && var.agents != "off" && can(regex("^[0-9a-f]{32}$", var.genie_agent_id)))
+    error_message = "Use the ID with 32 characters from the settings of the Genie Agent. It needs databricks = on and agents = foundry or container."
+  }
+}
+
+variable "genie_client_id" {
+  description = "Client ID of the service principal in Databricks. Its secret is in Key Vault with the name databricks-client-secret."
+  type        = string
+  default     = ""
+  validation {
+    condition     = var.genie_agent_id == "" || can(regex("^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$", var.genie_client_id))
+    error_message = "With genie_agent_id, also set the client ID of the service principal in Databricks."
+  }
+}
+
+variable "lake_history" {
+  description = "Also copy the made-up history from test_data/lake to Databricks. Without it there are only 7 orders."
+  type        = bool
+  default     = true
+}

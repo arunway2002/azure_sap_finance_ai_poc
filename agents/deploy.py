@@ -18,6 +18,7 @@ from pathlib import Path
 from team import TEAM
 
 ROOT = Path(__file__).resolve().parents[1]
+PROMPT_AGENTS = [a for a in TEAM.values() if a.foundry_name]
 SUPERVISOR, TEST_AGENT = "invoice-supervisor", "hosted-agent-check"
 FOUNDRY_USER = "53ca6127-db72-4b80-b1b0-d745d6d5456d"
 
@@ -86,6 +87,8 @@ def hosted(settings, image):
             "PG_AUTH": "entra", "PGHOST": settings["database_host"], "PGDATABASE": settings["database_name"], "PGUSER": SUPERVISOR,
             "SAP_MCP_URL": settings["sap_mcp_url"], "INVOICE_MCP_URL": settings["invoice_mcp_url"],
             "MCP_API_KEY": "${{connections.agent-secrets.credentials.mcp_api_key}}",
+            **({"GENIE_MCP_URL": settings["genie_mcp_url"], "DATABRICKS_CLIENT_ID": settings["genie_client_id"],
+                "DATABRICKS_CLIENT_SECRET": "${{connections.genie-secrets.credentials.client_secret}}"} if settings.get("genie_mcp_url") else {}),
         }}
 
 
@@ -108,7 +111,7 @@ def check(foundry, settings, image):
 
 
 def deploy(foundry, settings, image):
-    for agent in TEAM.values():
+    for agent in PROMPT_AGENTS:
         print(f"{agent.title}: {agent.foundry_name} version {foundry.save(agent.foundry_name, prompt(settings, agent))}")
     if settings["supervisor_place"] == "container":
         return print("The supervisor runs in Container Apps (plan B), so nothing else is needed.")
@@ -133,14 +136,14 @@ def deploy(foundry, settings, image):
 
 
 def status(foundry, *_):
-    for name in [*(a.foundry_name for a in TEAM.values()), SUPERVISOR]:
+    for name in [*(a.foundry_name for a in PROMPT_AGENTS), SUPERVISOR]:
         found = foundry.find(name)
         latest = found and found["versions"]["latest"]
         print(f"{name:24} {'version ' + str(latest['version']) + ' ' + latest.get('status', '') if latest else 'not created'}")
 
 
 def delete(foundry, *_):
-    names = [n for n in [*(a.foundry_name for a in TEAM.values()), SUPERVISOR] if foundry.find(n)]
+    names = [n for n in [*(a.foundry_name for a in PROMPT_AGENTS), SUPERVISOR] if foundry.find(n)]
     if not names or input(f"Delete {', '.join(names)} with all versions? This cannot be undone. Type yes: ") != "yes":
         return print("Nothing deleted.")
     for name in names:

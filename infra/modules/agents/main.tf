@@ -64,6 +64,26 @@ resource "azapi_resource" "secrets" {
   schema_validation_enabled = false
 }
 
+# Only with Genie: the secret for the sign-in to Databricks. You put it into Key Vault yourself, so Terraform never creates or stores it.
+ephemeral "azurerm_key_vault_secret" "genie" {
+  count        = var.genie == null ? 0 : 1
+  name         = "databricks-client-secret"
+  key_vault_id = var.key_vault_id
+}
+
+resource "azapi_resource" "genie" {
+  count     = var.genie == null ? 0 : 1
+  type      = local.connection
+  name      = "genie-secrets"
+  parent_id = var.project.id
+  body = {
+    properties = { category = "CustomKeys", target = var.genie.url, authType = "CustomKeys" }
+  }
+  sensitive_body            = { properties = { credentials = { keys = { client_secret = ephemeral.azurerm_key_vault_secret.genie[0].value } } } }
+  sensitive_body_version    = { "properties.credentials.keys.client_secret" = "${var.genie.client_id}-${var.secret_version}" }
+  schema_validation_enabled = false
+}
+
 # AI Foundry pulls the image of the supervisor with the identity of the project.
 resource "azurerm_role_assignment" "pull_images" {
   scope                = var.registry_id

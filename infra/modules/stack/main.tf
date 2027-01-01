@@ -199,6 +199,7 @@ module "agents" {
   deployer_id                = data.azuread_client_config.current.object_id
   key_vault_id               = module.foundation.key_vault_id
   secret_version             = var.secret_version
+  genie                      = var.genie_agent_id == "" ? null : { url = local.genie_mcp_url, client_id = var.genie_client_id }
 }
 
 module "supervisor" { # plan B: the same container here, if the subscription cannot run hosted agents in AI Foundry
@@ -218,8 +219,29 @@ module "supervisor" { # plan B: the same container here, if the subscription can
     CHAT_MODEL      = var.chat_model.name
     SAP_MCP_URL     = "${module.sap_mcp[0].url}/mcp"
     INVOICE_MCP_URL = "${module.ui.url}/mcp"
+    }, var.genie_agent_id == "" ? {} : {
+    GENIE_MCP_URL        = local.genie_mcp_url
+    DATABRICKS_CLIENT_ID = var.genie_client_id
   })
-  secrets = local.mcp_secret
+  secrets = merge(local.mcp_secret, var.genie_agent_id == "" ? {} : {
+    DATABRICKS_CLIENT_SECRET = {
+      name                = "databricks-client-secret"
+      key_vault_secret_id = replace(local.mcp_secret.MCP_API_KEY.key_vault_secret_id, "mcp-api-key", "databricks-client-secret")
+    }
+  })
+}
+
+# ---- Databricks: only with databricks = "on" ----
+
+module "databricks" {
+  source         = "../databricks"
+  count          = var.databricks == "on" ? 1 : 0
+  name           = local.name
+  resource_group = module.foundation.resource_group
+}
+
+locals {
+  genie_mcp_url = var.genie_agent_id == "" ? "" : "${module.databricks[0].workspace.url}/api/2.0/mcp/genie/${var.genie_agent_id}"
 }
 
 # ---- Jobs ----
@@ -267,11 +289,26 @@ locals {
       queue    = null
     }
   }
+  lake_jobs = { for key, job in {
+    lake = { # copies SAP data and the results of the rules to Databricks. Started by hand.
+      image    = "sap-connector"
+      command  = ["python", "lake.py"]
+      identity = "app"
+      env = merge(local.database_env["app"], local.sap_env, {
+        DATABRICKS_HOST    = try(module.databricks[0].workspace.url, "")
+        DATABRICKS_CATALOG = try(replace(module.databricks[0].workspace.name, "-", "_"), "")
+        LAKE_HISTORY       = var.lake_history ? "/app/sap_history.json.gz" : ""
+      })
+      secrets  = local.sap_secret
+      schedule = null
+      queue    = null
+    }
+  } : key => job if var.databricks == "on" && var.sap_mode == "simulator" }
 }
 
 module "job" {
   source          = "../container_job"
-  for_each        = local.jobs
+  for_each        = merge(local.jobs, local.lake_jobs)
   name            = "job-${local.name}-${each.key}"
   resource_group  = module.foundation.resource_group
   environment_id  = module.container_env.id

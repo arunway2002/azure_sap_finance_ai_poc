@@ -77,3 +77,27 @@ variable "agents" {
   type        = string
   default     = "off"
 }
+
+variable "databricks" {
+  description = "Azure Databricks workspace: off or on. It costs money every day while it exists, also without use."
+  type        = string
+  default     = "off"
+}
+
+variable "genie_agent_id" {
+  description = "ID of the Genie Agent in Databricks that the supervisor may ask. Empty = the agents work without Genie."
+  type        = string
+  default     = ""
+}
+
+variable "genie_client_id" {
+  description = "Client ID of the service principal in Databricks. Its secret is in Key Vault with the name databricks-client-secret."
+  type        = string
+  default     = ""
+}
+
+variable "lake_history" {
+  description = "Also copy the made-up history from test_data/lake to Databricks. Without it there are only 7 orders."
+  type        = bool
+  default     = true
+}

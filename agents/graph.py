@@ -12,7 +12,7 @@ from langgraph.graph import END, START, StateGraph
 
 import store
 import workers
-from team import DECIDE, TEAM, WRITE
+from team import CHOICES, DECIDE, TEAM, WRITE
 
 MAX_CALLS = 8                                # sub-agent calls in one run, the review included
 ORDER = ("invoice", "sap", "policy")         # the route when no model decides
@@ -56,8 +56,8 @@ def supervisor(state):
             text = workers.think(DECIDE, briefing(state), step)
             try:
                 choice = json.loads(text[text.index("{"):text.rindex("}") + 1])
-                # At most two visits per agent, and no answer before the first fact.
-                if (choice["next"] in ORDER and visits.count(choice["next"]) < 2) or (choice["next"] == "answer" and visits):
+                # At most two visits per agent, one for Genie because each question costs money, and no answer before the first fact.
+                if (choice["next"] in CHOICES and visits.count(choice["next"]) < (1 if choice["next"] == "analytics" else 2)) or (choice["next"] == "answer" and visits):
                     plan = {"next": choice["next"], "task": str(choice.get("task") or state["question"])}
             except (ValueError, KeyError, TypeError):
                 pass                                # no usable JSON: keep the fixed route
@@ -93,14 +93,14 @@ def build(checkpointer=None):
     graph = StateGraph(State)
     graph.add_node("rules", rules)
     graph.add_node("supervisor", supervisor)
-    for key in ORDER:
+    for key in CHOICES:
         graph.add_node(key, sub_agent(key))
         graph.add_edge(key, "supervisor")
     graph.add_node("write", write)
     graph.add_node("check", review)
     graph.add_edge(START, "rules")
     graph.add_edge("rules", "supervisor")
-    graph.add_conditional_edges("supervisor", lambda s: s["next"], [*ORDER, "write"])
+    graph.add_conditional_edges("supervisor", lambda s: s["next"], [*CHOICES, "write"])
     # Without a model there is no text to review. A corrected answer is not reviewed a second time.
     graph.add_conditional_edges("write", lambda s: END if s["rewritten"] or workers.MODEL == "none" else "check", ["check", END])
     graph.add_conditional_edges("check", lambda s: END if s["review"].lstrip(" *#").upper().startswith("OK") else "write", ["write", END])

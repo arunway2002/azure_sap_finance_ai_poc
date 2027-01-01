@@ -105,6 +105,10 @@ services:
       MCP_API_KEY: ${MCP_API_KEY}
       SAP_MCP_URL: http://sap-mcp:8030/mcp
       INVOICE_MCP_URL: http://api:8000/mcp
+      GENIE_MCP_URL: ${GENIE_MCP_URL:-}
+      DATABRICKS_CLIENT_ID: ${DATABRICKS_CLIENT_ID:-}
+      DATABRICKS_CLIENT_SECRET: ${DATABRICKS_CLIENT_SECRET:-}
+      DATABRICKS_TOKEN: ${DATABRICKS_TOKEN:-}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       CHAT_MODEL: ${CHAT_MODEL:-gpt-5.6-luna}
     depends_on:

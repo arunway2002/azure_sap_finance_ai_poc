@@ -122,3 +122,110 @@ run "agents_need_public_access" {
   }
   expect_failures = [var.agents]
 }
+
+run "databricks_is_off_by_default" {
+  command = plan
+  variables {
+    environment = "dev"
+  }
+  assert {
+    condition     = length(module.databricks) == 0 && output.databricks == null
+    error_message = "Without databricks = on no workspace may be created."
+  }
+}
+
+run "databricks_on" {
+  command = plan
+  variables {
+    environment = "dev"
+    databricks  = "on"
+  }
+  assert {
+    condition     = length(module.databricks) == 1
+    error_message = "databricks = on must create the workspace."
+  }
+}
+
+run "databricks_gets_a_new_name_each_time" {
+  module {
+    source = "../databricks"
+  }
+  variables {
+    name           = "invoice-dev"
+    resource_group = { name = "rg-invoice-dev", location = "swedencentral" }
+  }
+  assert {
+    condition = (startswith(output.workspace.name, "dbw-invoice-dev-") &&
+    endswith(output.workspace.managed_resource_group, substr(output.workspace.name, -5, 5)))
+    error_message = "Both names need the same new suffix, so that the cleanup of an old workspace never meets a new one."
+  }
+}
+
+run "databricks_refuses_other_values" {
+  command = plan
+  variables {
+    environment = "dev"
+    databricks  = "yes"
+  }
+  expect_failures = [var.databricks]
+}
+
+run "genie_needs_databricks" {
+  command = plan
+  variables {
+    environment     = "dev"
+    agents          = "foundry"
+    genie_agent_id  = "0123456789abcdef0123456789abcdef"
+    genie_client_id = "01234567-89ab-cdef-0123-456789abcdef"
+  }
+  expect_failures = [var.genie_agent_id]
+}
+
+run "genie_with_databricks" {
+  command = plan
+  variables {
+    environment     = "dev"
+    agents          = "container"
+    databricks      = "on"
+    genie_agent_id  = "0123456789abcdef0123456789abcdef"
+    genie_client_id = "01234567-89ab-cdef-0123-456789abcdef"
+  }
+  assert {
+    condition     = length(module.databricks) == 1 && length(module.supervisor) == 1
+    error_message = "The supervisor and the workspace are needed."
+  }
+}
+
+run "genie_needs_a_client_id" {
+  command = plan
+  variables {
+    environment    = "dev"
+    agents         = "foundry"
+    databricks     = "on"
+    genie_agent_id = "0123456789abcdef0123456789abcdef"
+  }
+  expect_failures = [var.genie_client_id]
+}
+
+run "lake_job_only_with_databricks" {
+  command = plan
+  variables {
+    environment = "dev"
+    databricks  = "on"
+  }
+  assert {
+    condition     = contains(keys(module.job), "lake") && length(module.job) == 5
+    error_message = "The load job is missing."
+  }
+}
+
+run "no_lake_job_without_databricks" {
+  command = plan
+  variables {
+    environment = "dev"
+  }
+  assert {
+    condition     = length(module.job) == 4
+    error_message = "Without Databricks there are only the four known jobs."
+  }
+}

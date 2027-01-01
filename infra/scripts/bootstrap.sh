@@ -10,7 +10,7 @@ subscription=$(value subscription_id) project=$(value project) location=$(value 
 if [[ -f backend.hcl ]]; then echo "backend.hcl exists already, nothing to do."; exit 0; fi
 
 az account set --subscription "$subscription"
-for service in App CognitiveServices ContainerRegistry DBforPostgreSQL KeyVault ManagedIdentity Network OperationalInsights Storage Consumption; do
+for service in App CognitiveServices ContainerRegistry Databricks DBforPostgreSQL KeyVault ManagedIdentity Network OperationalInsights Storage Consumption; do
   az provider register --namespace "Microsoft.$service" --output none
 done
 

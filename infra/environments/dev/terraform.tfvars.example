@@ -16,3 +16,9 @@ finance_director = "you@example.com"
 
 # The agent team, see docs/Agent_Guide.docx. "foundry" = hosted agent in AI Foundry, "container" = plan B in Container Apps.
 # agents = "foundry"
+
+# Azure Databricks workspace. Costs about 100 INR a day for its network gateway, also without use. "off" deletes it with all its content.
+# databricks = "on"
+# The supervisor asks this Genie Agent. The ID is in the settings of the Genie Agent.
+# genie_agent_id = "0123456789abcdef0123456789abcdef"
+# genie_client_id = "00000000-0000-0000-0000-000000000000" # service principal in Databricks. Its secret: Key Vault, databricks-client-secret

@@ -13,6 +13,10 @@ module "stack" {
   finance_director = var.finance_director
   user_object_ids  = var.user_object_ids
   agents           = var.agents
+  databricks       = var.databricks
+  lake_history     = var.lake_history
+  genie_agent_id   = var.genie_agent_id
+  genie_client_id  = var.genie_client_id
 
   monthly_budget          = 30
   demo_users              = true

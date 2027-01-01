@@ -6,6 +6,7 @@
 !database
 !ui
 !test_data/sap
+!test_data/lake
 !test_data/policies
 sap_connector/tests
 backend/tests

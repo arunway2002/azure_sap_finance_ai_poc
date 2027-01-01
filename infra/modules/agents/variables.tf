@@ -50,3 +50,9 @@ variable "deployer_id" {
   description = "Object ID of the person who creates the agents, normally you."
   type        = string
 }
+
+variable "genie" {
+  description = "Genie Agent in Databricks: address and client ID of the service principal. null = without Genie."
+  type        = object({ url = string, client_id = string })
+  default     = null
+}

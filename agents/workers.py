@@ -11,6 +11,7 @@ from functools import lru_cache
 
 import requests
 
+import genie
 import store
 from team import TEAM
 
@@ -98,13 +99,25 @@ def work(run_id, key, task, state):
     """Lets one sub-agent do its task and returns its answer."""
     agent = TEAM[key]
     with store.step(run_id, key, "agent", agent.title, task) as step:
-        if PROJECT:
+        if key == "analytics":
+            text = ask_genie(run_id, state["task"])
+        elif PROJECT:
             text = ask_foundry(run_id, key, task, step)
         elif LOCAL_MODEL:
             text = ask_local(run_id, key, task, step)
         else:
             text = without_model(run_id, key, state)
         step.output = store.mask(text)
+        return step.output
+
+
+def ask_genie(run_id, question):
+    """Genie is an agent itself, so no other model is between. If it fails, the team goes on without it and says so."""
+    with store.step(run_id, "analytics", "tool", "Genie Agent in Databricks", question) as step:
+        try:
+            step.output = genie.ask(question)
+        except (requests.RequestException, RuntimeError) as error:
+            step.error = step.output = f"Genie cannot answer: {error}"
         return step.output
 
 

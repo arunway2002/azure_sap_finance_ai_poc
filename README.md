@@ -8,25 +8,28 @@ answers questions about the company's invoice policies and shows its sources.
 
 **Status:** complete code for a proof of concept. Everything that runs on a computer is tested end to end with
 the SAP simulator. The Terraform code is validated and tested with mocked Azure answers, and dev runs
-in a real subscription (version 1.0.1). The agent team is tested on a computer only; its deployment to Azure is still open.
+in a real subscription, with the agent team and Genie. Open: the first load of SAP data into Azure Databricks
+(tested on a computer with a real Spark), and uat and prod.
 
 | Folder | Content |
 |---|---|
 | `docs/` | [Azure setup guide](docs/Azure_Setup_Guide.docx) (all steps), the original [plan](docs/SAP_Azure_Finance_POC_Plan.docx), architecture picture and draw.io file |
 | `docs/Agent_Guide.docx` | [Agent guide](docs/Agent_Guide.docx): set up, run and validate the agent team, on your computer and in AI Foundry |
 | `docs/Agent_Azure_Guide.docx` | [Agent team in Azure](docs/Agent_Azure_Guide.docx): step by step, with the expected result of each step |
+| `docs/Databricks_Guide.docx` | [Databricks guide](docs/Databricks_Guide.docx): bronze, silver, gold and Genie, step by step (optional) |
 | `docs/requirements/` | [BRD](docs/requirements/BRD.docx) (business), [PRD](docs/requirements/PRD.docx) (product), [FRD](docs/requirements/FRD.docx) (functions, rules, traceability) |
-| `docs/data_model/` | [Data_Model.drawio](docs/data_model/Data_Model.drawio) with conceptual, logical and physical model (27 tables) and [ERD](docs/data_model/ERD.png), and the [process flow](docs/data_model/Process_Flow.png) |
+| `docs/data_model/` | [Data_Model.drawio](docs/data_model/Data_Model.drawio) with conceptual, logical and physical model (27 tables) and [ERD](docs/data_model/ERD.png), the [Databricks tables](docs/data_model/Databricks.png), and the [process flow](docs/data_model/Process_Flow.png) |
 | `docs/sap_reference/` | [SAP tables in Excel](docs/sap_reference/SAP_Tables.xlsx), [ERD of the SAP tables this POC uses](docs/sap_reference/POC_SAP_ERD.png), and a [reference ERD of 120 core SAP tables](docs/sap_reference/SAP_Reference_ERD.drawio) for future POCs |
 | `infra/` | Terraform modules, environments shared, dev, uat and prod, scripts for state, images and releases |
 | `backend/` | FastAPI backend, MCP server with 8 read-only tools, jobs |
 | `ui/` | React UI, served by nginx |
-| `sap_connector/` | Reads SAP OData into PostgreSQL; SAP simulator |
+| `sap_connector/` | Reads SAP OData into PostgreSQL; copies data to Databricks; SAP simulator |
 | `sap_mcp/` | SAP MCP server: 5 read-only tools that read SAP live over OData |
-| `agents/` | Agent team: supervisor (LangGraph), four sub-agents, deployment script for AI Foundry |
+| `agents/` | Agent team: supervisor (LangGraph), four sub-agents, connection to Genie, deployment script for AI Foundry |
+| `databricks/` | Notebooks for Azure Databricks: setup, bronze, silver, gold, checks and Genie Agent (optional) |
 | `database/` | Table scripts 01 to 06: SAP copy, invoices, policy search, matching rules, agent runs |
 | `bruno/` | API and MCP requests with tests for Bruno |
-| `test_data/` | 15 invoice PDFs, 3 policy PDFs, SAP records, expected results |
+| `test_data/` | 15 invoice PDFs, 3 policy PDFs, SAP records, made-up order history, expected results |
 | `tools/` | Builds the test data, checks the rules, tests the running app |
 
 All companies, bank accounts and documents in this repository are made up.
@@ -41,8 +44,11 @@ All companies, bank accounts and documents in this repository are made up.
 - **RAG:** policies in Blob Storage, vectors and keyword search in PostgreSQL, answers with sources.
 - **Agent team (optional):** a supervisor asks an invoice, SAP, policy and review agent one after the other. Every step is logged in
   PostgreSQL and shown on the page *Agent runs*. The agents only read. They are switched off until you switch them on.
-  Use them with the SAP simulator: SAP limits AI agents on its APIs, so a company's SAP team must agree first.
-- **Azure without passwords:** managed identities for database, storage and AI. Two secrets stay in Key Vault.
+  Use them with the SAP simulator: [SAP's API policy](https://help.sap.com/doc/sap-api-policy/latest/en-US/API_Policy_latest.pdf)
+  (section 2.2.2) forbids AI agents that choose API calls themselves, outside the ways that SAP approves.
+- **Databricks and Genie (optional):** SAP data in the layers bronze, silver and gold. The supervisor asks a Genie Agent over MCP
+  about price differences, spend and open deliveries. The rules still decide with PostgreSQL only.
+- **Azure without passwords:** managed identities for database, storage and AI. Two secrets stay in Key Vault, and a third one with Genie.
 
 ## Run it on your computer
 
@@ -75,6 +81,17 @@ Stop with `docker compose down`. Add `-v` to delete the local database as well.
 
 Follow the [Azure setup guide](docs/Azure_Setup_Guide.docx). In short: `infra/scripts/bootstrap.sh`, then Terraform in
 `infra/environments/shared`, `infra/scripts/build_images.sh`, Terraform in `infra/environments/dev`, and the setup job.
+
+Optional, all steps in the [Databricks guide](docs/Databricks_Guide.docx): `databricks = "on"` in `infra/environments/dev/terraform.tfvars` also creates an Azure Databricks workspace. It
+costs money every day while it exists. `"off"` deletes it with everything in it.
+With `genie_agent_id` the supervisor can also ask a Genie Agent in this workspace over MCP (`agents/genie.py`), at most once
+in a run. It signs in with a service principal of Databricks (`genie_client_id`). You put its secret into Key Vault yourself,
+with the name `databricks-client-secret`.
+
+The notebooks in `databricks/` bring SAP data through the layers bronze, silver and gold. `sap_connector/lake.py` copies the data
+from the simulator, the results of the rules and made-up history (`tools/build_history.py`, 1,500 orders) to Databricks, and starts
+the Databricks job `invoice-lake`. Order: `00_setup` once, then the container job `job-<project>-<environment>-lake`, then `05_genie`.
+Bank accounts, VAT IDs, PDFs and user names are not copied. Tests: `pytest databricks/tests` (needs Java 17).
 
 ## Test the real SAP sandbox
 

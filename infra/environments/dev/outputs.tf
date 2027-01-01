@@ -29,3 +29,7 @@ output "jobs" {
 output "agents" {
   value = module.stack.agents
 }
+
+output "databricks" {
+  value = module.stack.databricks
+}

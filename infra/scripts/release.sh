@@ -22,6 +22,7 @@ done
 job read invoice-backend
 job policies invoice-backend
 job sap sap-connector
+if [[ -n "$(az containerapp job list --resource-group "$group" --query "[?name=='job-$name-lake'].name" --output tsv)" ]]; then job lake sap-connector; fi   # only with Databricks
 [[ -z "$(az containerapp list --resource-group "$group" --query "[?name=='ca-$name-sap'].name" --output tsv)" ]] || app sap sap-simulator
 exists() { [[ -n "$(az containerapp list --resource-group "$group" --query "[?name=='ca-$name-$1'].name" --output tsv)" ]]; }
 if exists sapmcp; then app sapmcp sap-mcp; fi          # only when the agents are switched on

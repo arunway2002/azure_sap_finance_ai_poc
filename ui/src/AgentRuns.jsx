@@ -3,7 +3,7 @@ import { api, number, time } from "./api.js";
 import { Badge, Loading, Panel, Table, useData } from "./parts.jsx";
 
 const STATUS = { queued: ["Starting", "idle"], running: ["Running", "warn"], done: ["Done", "good"], failed: ["Failed", "bad"], ok: ["OK", "good"], error: ["Error", "bad"] };
-const AGENTS = { supervisor: "Supervisor", sap: "SAP agent", invoice: "Invoice agent", policy: "Policy agent", review: "Review agent" };
+const AGENTS = { supervisor: "Supervisor", sap: "SAP agent", invoice: "Invoice agent", policy: "Policy agent", review: "Review agent", analytics: "Genie" };
 const KINDS = { decision: "Decision", agent: "Sub-agent", tool: "MCP tool", answer: "Answer" };
 const EXAMPLES = ["Why did this invoice get its decision, and what must I do next?", "Does SAP show the goods receipt for this invoice?", "Which invoices are blocked and what does the policy say?"];
 const going = (run) => run.status === "queued" || run.status === "running";

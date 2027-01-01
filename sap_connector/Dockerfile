@@ -20,6 +20,8 @@ CMD ["uvicorn", "simulator:app", "--host", "0.0.0.0", "--port", "8020", "--proxy
 FROM base AS connector
 COPY sap_connector/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY sap_connector/pg.py sap_connector/sap_client.py sap_connector/extract.py sap_connector/check_sap.py ./
+COPY sap_connector/pg.py sap_connector/sap_client.py sap_connector/extract.py sap_connector/check_sap.py sap_connector/lake.py ./
+# Made-up history. Only lake.py reads it, and only when LAKE_HISTORY is set.
+COPY test_data/lake/sap_history.json.gz ./
 USER app
 CMD ["python", "extract.py"]

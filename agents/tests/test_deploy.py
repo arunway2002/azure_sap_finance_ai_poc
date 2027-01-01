@@ -67,3 +67,12 @@ def test_check_always_deletes_the_test_agent(azure, monkeypatch):
 def test_plan_b_creates_no_hosted_agent(azure):
     deploy.deploy(deploy.Foundry(SETTINGS["project_endpoint"]), SETTINGS | {"supervisor_place": "container"}, "i")
     assert deploy.SUPERVISOR not in azure.agents and len(azure.agents) == 4
+
+
+def test_genie_reaches_only_the_supervisor(azure):
+    url = "https://adb-1.azuredatabricks.net/api/2.0/mcp/genie/0123"
+    assert "GENIE_MCP_URL" not in deploy.hosted(SETTINGS, "i")["environment_variables"]
+    deploy.deploy(deploy.Foundry(SETTINGS["project_endpoint"]), SETTINGS | {"genie_mcp_url": url, "genie_client_id": "c1"}, "i")
+    values = azure.agents[deploy.SUPERVISOR][0]["environment_variables"]
+    assert len(azure.agents) == 5 and values["GENIE_MCP_URL"] == url and values["DATABRICKS_CLIENT_ID"] == "c1"
+    assert values["DATABRICKS_CLIENT_SECRET"].startswith("${{connections.genie-secrets.")      # only a reference, never the secret

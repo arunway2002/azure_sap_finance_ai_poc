@@ -42,5 +42,12 @@ output "agents" {
     setup_job        = module.job["setup"].name
     resource_group   = module.foundation.resource_group.name
     traces           = module.agents[0].traces
+    genie_mcp_url    = local.genie_mcp_url
+    genie_client_id  = var.genie_client_id
   }
+}
+
+output "databricks" {
+  description = "Name and address of the workspace, and the identity that copies the data (loader_id). Null when Databricks is switched off."
+  value       = var.databricks == "off" ? null : merge(module.databricks[0].workspace, { loader_id = module.foundation.identities["app"].client_id })
 }
