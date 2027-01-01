@@ -79,8 +79,9 @@ resource "azapi_resource" "genie" {
   body = {
     properties = { category = "CustomKeys", target = var.genie.url, authType = "CustomKeys" }
   }
-  sensitive_body            = { properties = { credentials = { keys = { client_secret = ephemeral.azurerm_key_vault_secret.genie[0].value } } } }
-  sensitive_body_version    = { "properties.credentials.keys.client_secret" = "${var.genie.client_id}-${var.secret_version}" }
+  sensitive_body = { properties = { credentials = { keys = { client_secret = ephemeral.azurerm_key_vault_secret.genie[0].value } } } }
+  # The address is part of the version. AI Foundry refuses a change of the address when the secret is not sent again with it.
+  sensitive_body_version    = { "properties.credentials.keys.client_secret" = "${var.genie.client_id}-${var.secret_version}-${var.genie.url}" }
   schema_validation_enabled = false
 }
 
