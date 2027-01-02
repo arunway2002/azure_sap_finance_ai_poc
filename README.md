@@ -4,6 +4,14 @@ A supplier invoice arrives as a PDF. The app reads it, compares it with the purc
 goods receipt from SAP, and says: **ready to post**, **needs review** or **blocked**. An assistant
 answers questions about the company's invoice policies and shows its sources.
 
+![List of invoices with the result of the check](docs/images/invoice_list.png)
+
+The rules compare every line with the order and the goods receipt, and show the reason:
+
+<img src="docs/images/three_way_match.png" alt="Three-way match with a price above the order" width="620">
+
+## Architecture
+
 ![Architecture](docs/architecture.png)
 
 **Status:** complete code for a proof of concept. Everything that runs on a computer is tested end to end with
